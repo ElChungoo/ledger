@@ -1,0 +1,1 @@
+{"name":"Ledger","short_name":"Ledger","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF7F2","theme_color":"#8A5A32","icons":[{"src":"icons/tracker-icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/tracker-icon-1024.png","sizes":"1024x1024","type":"image/png"}]}

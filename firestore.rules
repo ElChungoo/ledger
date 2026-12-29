@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only one Google account may use this database. Everyone else is refused.
+    function owner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email == 'OWNER_EMAIL'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // Only scrambled records are accepted, never readable ones.
+    function sealed() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['v', 'n', 'c']) && d.v == 1
+        && d.n is string && d.n.size() == 16
+        && d.c is string && d.c.size() < 400000;
+    }
+    function lockRecord() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['v', 'id', 'pass', 'rec']) && d.v == 1
+        && d.id is string && d.pass is map && d.rec is map;
+    }
+    match /vault/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && lockRecord();
+      // the passphrase can change, but the lock itself can't be swapped or deleted
+      allow update: if owner(uid) && lockRecord() && request.resource.data.id == resource.data.id;
+      match /e/{name} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && sealed();
+      }
+    }
+  }
+}
