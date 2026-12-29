@@ -15,4 +15,7 @@ async function run(mode, f) {
 }
 export const saveKeys = (uid, keys) => run('readwrite', s => s.put({ uid, keys }, 'keys'));
 export async function loadKeys(uid) { const v = await run('readonly', s => s.get('keys')); return v && v.uid === uid ? v.keys : null; }
-export const clearKeys = () => run('readwrite', s => s.delete('keys'));
+// the last calendar events read on this device, already sealed
+export const saveCalendar = v => run('readwrite', s => v ? s.put(v, 'calendar') : s.delete('calendar'));
+export const loadCalendar = () => run('readonly', s => s.get('calendar'));
+export async function clearKeys() { sessionStorage.clear(); await run('readwrite', s => s.clear()); }

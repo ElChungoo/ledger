@@ -3,6 +3,7 @@ import * as config from '../config.js';
 import { WrongKey, changePassphrase, createVault, unlock } from './crypto.js';
 import { clearKeys, loadKeys, saveKeys } from './device.js';
 import { finishSignIn, startSignIn } from './auth.js';
+import { finishCalendar, openCalendar } from './gcal.js';
 import { createVaultRecord, openStore, readVault, saveVaultRecord } from './store.js';
 
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('ro') ? 'ro' : 'en');
@@ -14,7 +15,7 @@ const btn = (text, onclick, className = '') => el('button', { type: 'button', te
 // never run inside another website's page
 if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('framed'); }
 
-let draw = () => {}, opened = null;
+let draw = () => {}, opened = null, calendarBack = null;
 function screen(f) { draw = () => $('screen').replaceChildren(...f()); draw(); }
 $('lang').onclick = () => { lang = lang === 'ro' ? 'en' : 'ro'; localStorage.setItem('lang', lang); paint(); };
 const dark = matchMedia('(prefers-color-scheme: dark)').matches, mode = localStorage.getItem('mode');
@@ -116,6 +117,7 @@ async function mainScreen(user, keys) {
   opened = user.uid;
   const { openLedger } = await import('./ledger.js');
   openLedger({ email: user.email, openStore: on => openStore(db, user.uid, keys, on),
+    calendar: openCalendar({ clientId: config.googleClientId, email: user.email, keys, back: calendarBack }),
     lock: async () => { await clearKeys(); location.reload(); }, signOut: signOutAll });
 }
 async function start(user) {
@@ -146,6 +148,7 @@ paint();
     sw?.getRegistration().then(r => r?.update()).catch(() => {});
   });
 }
+calendarBack = finishCalendar();
 try { await finishSignIn(auth); }
 catch (e) { signInScreen.message = () => L('Sign-in did not finish. Please try again.', 'Intrarea în cont nu s-a terminat. Încearcă din nou.') + ' (' + (e.code || e.message) + ')'; }
 F.onAuthStateChanged(auth, start);

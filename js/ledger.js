@@ -4,7 +4,7 @@ let lang='en',theme=null;
 try{lang=(localStorage.getItem('lang')||navigator.language).startsWith('ro')?'ro':'en';theme=localStorage.getItem('mode')}catch(e){}
 const L=(en,ro)=>lang==='ro'?ro:en;
 const loc=()=>lang==='ro'?'ro-RO':'en-GB';
-const RO={"Plan a time":"Planifică o oră","Bring in a backup":"Adu o copie de rezervă","Paste the text from Copy full backup. It replaces everything in this Ledger, on all your devices.":"Lipește textul din Copiază toate datele. Înlocuiește tot ce e în acest Ledger, pe toate dispozitivele tale.","Backup text":"Textul copiei","Replace with this backup":"Înlocuiește cu această copie","This device":"Acest dispozitiv","Lock it if someone else uses this device. Your passphrase opens it again.":"Blochează-l dacă îl folosește și altcineva. Fraza secretă îl deschide din nou.","Lock this device":"Blochează dispozitivul","Sign out":"Ieși din cont","Monthly income: 100 less":"Venit lunar: minus 100","Monthly income: 100 more":"Venit lunar: plus 100","Monthly spending: 100 less":"Cheltuieli lunare: minus 100","Monthly spending: 100 more":"Cheltuieli lunare: plus 100","Subscriptions":"Abonamente","Coming back to you":"Bani care se întorc","+ Add a subscription":"+ Adaugă un abonament","Name, such as Bus pass":"Nume, de exemplu Abonament autobuz","Subscription name":"Numele abonamentului","Price a month":"Preț pe lună","Billing day, 1 to 31":"Ziua plății, 1-31","Billing day":"Ziua plății","Category":"Categorie","Money back %":"Bani înapoi %","Money back, percent":"Bani înapoi, procent","Who sends it back":"Cine îți dă înapoi","Add subscription":"Adaugă abonament","Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.":"Arată evenimentele din calendarele tale la Ziua ta. Aplicația doar citește calendarul. Ca să adaugi o sarcină acolo, apasă pe ea și alege Adaugă în Google Calendar.","Show events":"Arată evenimentele","Off":"Oprit","Timed tasks and events":"Sarcini cu oră și evenimente","Learn":"Învăț","This is savings":"Sunt economii","Accounts":"Conturi","Debts":"Datorii","Your money":"Banii tăi","Add where your money sits. Entries you type from then on move the balance.":"Adaugă unde îți sunt banii. Ce notezi de acum înainte schimbă soldul.","Start with cash in RON, MDL and EUR":"Începe cu cash în RON, MDL și EUR","Add an account":"Adaugă un cont","Name, such as Revolut":"Nume, de exemplu Revolut","Account name":"Numele contului","Bank account":"Cont bancar","Cash":"Numerar","Currency":"Moneda","What is in it now":"Cât este în el acum","Balance now":"Sold acum","Add account":"Adaugă cont","Move or exchange":"Mută sau schimbă","From":"Din","To":"În","Amount":"Suma","Amount received":"Suma primită","Move money":"Mută banii","Faster: type 500 > cash or 500 ron > 100 eur in the bar below.":"Mai rapid: scrie 500 > cash sau 500 ron > 100 eur în bara de jos.","Recent moves":"Mutări recente","I owe":"Datorez","Owed to me":"Mi se datorează","Add a debt":"Adaugă o datorie","Who owes":"Cine datorează","Person":"Persoana","Account":"Cont","Due date (optional)":"Termen (opțional)","Note (optional)":"Notă (opțional)","Save debt":"Salvează datoria","Settled":"Achitate","Now":"Acum","Next":"Urmează","Done":"Gata","Your book":"Cartea ta","Your subject":"Subiectul tău","Add to your list":"Adaugă în listă","Title or topic":"Titlu sau subiect","Why do you want it? (one line, optional)":"De ce o vrei? (un rând, opțional)","Why":"De ce","Goal it serves":"Obiectivul pe care îl ajută","Add to Next":"Adaugă la Urmează","To learn":"De învățat","Finished":"Terminate","Dropped":"Abandonate","Your year":"Anul tău","Finished projects":"Proiecte terminate","Journey":"Parcurs","Show":"Arată","All":"Tot","Books":"Cărți","Projects":"Proiecte","Skills":"Abilități","Year":"An","+ Add to your journey":"+ Adaugă în parcurs","Type":"Tip","Book":"Carte","Project":"Proiect","Skill":"Abilitate","Title or name":"Titlu sau nume","Finished on":"Terminat pe","I'm still reading it":"Încă o citesc","One thing you took from it (optional)":"Un lucru cu care ai rămas (opțional)","Takeaway":"Ce ai reținut","Save":"Salvează","Reading now":"Citești acum","Ready to add":"Gata de adăugat","Your bookshelf":"Biblioteca ta","Timeline":"Cronologie","Today":"Azi","Settings":"Setări","Appearance":"Aspect","Language":"Limbă","Theme":"Temă","Auto":"Automat","Light":"Luminos","Dark":"Întunecat","Streaks, last 28 days":"Serii, ultimele 28 de zile","Edit habits":"Editează obiceiurile","Edit skills":"Editează abilitățile","Change limits":"Schimbă limitele","Skills and weekly hours":"Abilități și ore pe săptămână","Your data":"Datele tale","Copy it to keep a backup or open it in a spreadsheet.":"Copiază-le ca rezervă sau ca să le deschizi într-un tabel.","Copy money as CSV":"Copiază banii ca CSV","Copy full backup":"Copiază toate datele","Money":"Bani","Work":"Muncă","Growth":"Progres","Review":"Bilanț","Loading your entries…":"Se încarcă datele…","Pick a day":"Alege o zi","Previous week":"Săptămâna anterioară","Next week":"Săptămâna următoare","Spending and study":"Cheltuieli și studiu","Past 8 weeks":"Ultimele 8 săptămâni","Tap a week to see its days.":"Apasă pe o săptămână ca să-i vezi zilele.","45 food, 2h python, 14:00 gym":"45 mâncare, 2h python, 14:00 sală","Quick entry: money, study hours or a task":"Adăugare rapidă: bani, ore de studiu sau o sarcină","Add":"Adaugă","Your week":"Săptămâna ta","Habits":"Obiceiuri","Manage habits and streaks":"Gestionează obiceiurile și seriile","New habit":"Obicei nou","Goal this habit serves":"Obiectivul acestui obicei","Add habit":"Adaugă obicei","Your day":"Ziua ta","Timed tasks":"Sarcini cu oră","Tasks":"Sarcini","Decisions to check":"Decizii de verificat","Month":"Luna","Income":"Venituri","Spent":"Cheltuit","Left":"Rămas","Where the month's money went":"Unde s-au dus banii luna asta","Monthly limits (RON)":"Limite lunare (RON)","How long would your savings last?":"Cât ți-ar ajunge economiile?","Savings now":"Economii acum","Monthly income":"Venit lunar","Monthly spending":"Cheltuieli lunare","Entries this month":"Înregistrări luna asta","Pipeline":"Oportunități","Project or opportunity":"Proiect sau oportunitate","Next step":"Pasul următor","Due date":"Termen","Leave out confidential client or employer details.":"Nu trece detalii confidențiale despre clienți sau angajator.","Hours this week, planned and actual":"Ore săptămâna asta, planificate și lucrate","New skill":"Abilitate nouă","Hours a week":"Ore pe săptămână","Target hours a week":"Ore-țintă pe săptămână","Add skill":"Adaugă abilitate","Study hours, last 8 weeks":"Ore de studiu, ultimele 8 săptămâni","Goals":"Obiective","A goal, such as finish an LBO model":"Un obiectiv, de exemplu un model LBO terminat","New goal":"Obiectiv nou","Goal date":"Data obiectivului","Add goal":"Adaugă obiectiv","What each habit is for":"La ce servește fiecare obicei","Your week on one line":"Săptămâna ta pe o linie","Each point is how far you are this week, from 0 to 100%.":"Fiecare punct arată unde ești săptămâna asta, de la 0 la 100%.","Last week's decisions":"Deciziile de săptămâna trecută","Three decisions for next week":"Trei decizii pentru săptămâna viitoare","Decision journal":"Jurnal de decizii","What did you decide?":"Ce ai decis?","Decision":"Decizie","Why, and what do you expect to happen?":"De ce și ce te aștepți să se întâmple?","Reason and expectation":"Motiv și așteptare","Check it on":"Verifică pe","How sure are you?":"Cât de sigur ești?","Save decision":"Salvează decizia","How good is your judgement?":"Cât de bună e judecata ta?"};
+const RO={"Remove Ledger’s access at Google":"Retrage accesul Ledger din Google","Plan a time":"Planifică o oră","Bring in a backup":"Adu o copie de rezervă","Paste the text from Copy full backup. It replaces everything in this Ledger, on all your devices.":"Lipește textul din Copiază toate datele. Înlocuiește tot ce e în acest Ledger, pe toate dispozitivele tale.","Backup text":"Textul copiei","Replace with this backup":"Înlocuiește cu această copie","This device":"Acest dispozitiv","Lock it if someone else uses this device. Your passphrase opens it again.":"Blochează-l dacă îl folosește și altcineva. Fraza secretă îl deschide din nou.","Lock this device":"Blochează dispozitivul","Sign out":"Ieși din cont","Monthly income: 100 less":"Venit lunar: minus 100","Monthly income: 100 more":"Venit lunar: plus 100","Monthly spending: 100 less":"Cheltuieli lunare: minus 100","Monthly spending: 100 more":"Cheltuieli lunare: plus 100","Subscriptions":"Abonamente","Coming back to you":"Bani care se întorc","+ Add a subscription":"+ Adaugă un abonament","Name, such as Bus pass":"Nume, de exemplu Abonament autobuz","Subscription name":"Numele abonamentului","Price a month":"Preț pe lună","Billing day, 1 to 31":"Ziua plății, 1-31","Billing day":"Ziua plății","Category":"Categorie","Money back %":"Bani înapoi %","Money back, percent":"Bani înapoi, procent","Who sends it back":"Cine îți dă înapoi","Add subscription":"Adaugă abonament","Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.":"Arată evenimentele din calendarele tale la Ziua ta. Aplicația doar citește calendarul. Ca să adaugi o sarcină acolo, apasă pe ea și alege Adaugă în Google Calendar.","Show events":"Arată evenimentele","Off":"Oprit","Timed tasks and events":"Sarcini cu oră și evenimente","Learn":"Învăț","This is savings":"Sunt economii","Accounts":"Conturi","Debts":"Datorii","Your money":"Banii tăi","Add where your money sits. Entries you type from then on move the balance.":"Adaugă unde îți sunt banii. Ce notezi de acum înainte schimbă soldul.","Start with cash in RON, MDL and EUR":"Începe cu cash în RON, MDL și EUR","Add an account":"Adaugă un cont","Name, such as Revolut":"Nume, de exemplu Revolut","Account name":"Numele contului","Bank account":"Cont bancar","Cash":"Numerar","Currency":"Moneda","What is in it now":"Cât este în el acum","Balance now":"Sold acum","Add account":"Adaugă cont","Move or exchange":"Mută sau schimbă","From":"Din","To":"În","Amount":"Suma","Amount received":"Suma primită","Move money":"Mută banii","Faster: type 500 > cash or 500 ron > 100 eur in the bar below.":"Mai rapid: scrie 500 > cash sau 500 ron > 100 eur în bara de jos.","Recent moves":"Mutări recente","I owe":"Datorez","Owed to me":"Mi se datorează","Add a debt":"Adaugă o datorie","Who owes":"Cine datorează","Person":"Persoana","Account":"Cont","Due date (optional)":"Termen (opțional)","Note (optional)":"Notă (opțional)","Save debt":"Salvează datoria","Settled":"Achitate","Now":"Acum","Next":"Urmează","Done":"Gata","Your book":"Cartea ta","Your subject":"Subiectul tău","Add to your list":"Adaugă în listă","Title or topic":"Titlu sau subiect","Why do you want it? (one line, optional)":"De ce o vrei? (un rând, opțional)","Why":"De ce","Goal it serves":"Obiectivul pe care îl ajută","Add to Next":"Adaugă la Urmează","To learn":"De învățat","Finished":"Terminate","Dropped":"Abandonate","Your year":"Anul tău","Finished projects":"Proiecte terminate","Journey":"Parcurs","Show":"Arată","All":"Tot","Books":"Cărți","Projects":"Proiecte","Skills":"Abilități","Year":"An","+ Add to your journey":"+ Adaugă în parcurs","Type":"Tip","Book":"Carte","Project":"Proiect","Skill":"Abilitate","Title or name":"Titlu sau nume","Finished on":"Terminat pe","I'm still reading it":"Încă o citesc","One thing you took from it (optional)":"Un lucru cu care ai rămas (opțional)","Takeaway":"Ce ai reținut","Save":"Salvează","Reading now":"Citești acum","Ready to add":"Gata de adăugat","Your bookshelf":"Biblioteca ta","Timeline":"Cronologie","Today":"Azi","Settings":"Setări","Appearance":"Aspect","Language":"Limbă","Theme":"Temă","Auto":"Automat","Light":"Luminos","Dark":"Întunecat","Streaks, last 28 days":"Serii, ultimele 28 de zile","Edit habits":"Editează obiceiurile","Edit skills":"Editează abilitățile","Change limits":"Schimbă limitele","Skills and weekly hours":"Abilități și ore pe săptămână","Your data":"Datele tale","Copy it to keep a backup or open it in a spreadsheet.":"Copiază-le ca rezervă sau ca să le deschizi într-un tabel.","Copy money as CSV":"Copiază banii ca CSV","Copy full backup":"Copiază toate datele","Money":"Bani","Work":"Muncă","Growth":"Progres","Review":"Bilanț","Loading your entries…":"Se încarcă datele…","Pick a day":"Alege o zi","Previous week":"Săptămâna anterioară","Next week":"Săptămâna următoare","Spending and study":"Cheltuieli și studiu","Past 8 weeks":"Ultimele 8 săptămâni","Tap a week to see its days.":"Apasă pe o săptămână ca să-i vezi zilele.","45 food, 2h python, 14:00 gym":"45 mâncare, 2h python, 14:00 sală","Quick entry: money, study hours or a task":"Adăugare rapidă: bani, ore de studiu sau o sarcină","Add":"Adaugă","Your week":"Săptămâna ta","Habits":"Obiceiuri","Manage habits and streaks":"Gestionează obiceiurile și seriile","New habit":"Obicei nou","Goal this habit serves":"Obiectivul acestui obicei","Add habit":"Adaugă obicei","Your day":"Ziua ta","Timed tasks":"Sarcini cu oră","Tasks":"Sarcini","Decisions to check":"Decizii de verificat","Month":"Luna","Income":"Venituri","Spent":"Cheltuit","Left":"Rămas","Where the month's money went":"Unde s-au dus banii luna asta","Monthly limits (RON)":"Limite lunare (RON)","How long would your savings last?":"Cât ți-ar ajunge economiile?","Savings now":"Economii acum","Monthly income":"Venit lunar","Monthly spending":"Cheltuieli lunare","Entries this month":"Înregistrări luna asta","Pipeline":"Oportunități","Project or opportunity":"Proiect sau oportunitate","Next step":"Pasul următor","Due date":"Termen","Leave out confidential client or employer details.":"Nu trece detalii confidențiale despre clienți sau angajator.","Hours this week, planned and actual":"Ore săptămâna asta, planificate și lucrate","New skill":"Abilitate nouă","Hours a week":"Ore pe săptămână","Target hours a week":"Ore-țintă pe săptămână","Add skill":"Adaugă abilitate","Study hours, last 8 weeks":"Ore de studiu, ultimele 8 săptămâni","Goals":"Obiective","A goal, such as finish an LBO model":"Un obiectiv, de exemplu un model LBO terminat","New goal":"Obiectiv nou","Goal date":"Data obiectivului","Add goal":"Adaugă obiectiv","What each habit is for":"La ce servește fiecare obicei","Your week on one line":"Săptămâna ta pe o linie","Each point is how far you are this week, from 0 to 100%.":"Fiecare punct arată unde ești săptămâna asta, de la 0 la 100%.","Last week's decisions":"Deciziile de săptămâna trecută","Three decisions for next week":"Trei decizii pentru săptămâna viitoare","Decision journal":"Jurnal de decizii","What did you decide?":"Ce ai decis?","Decision":"Decizie","Why, and what do you expect to happen?":"De ce și ce te aștepți să se întâmple?","Reason and expectation":"Motiv și așteptare","Check it on":"Verifică pe","How sure are you?":"Cât de sigur ești?","Save decision":"Salvează decizia","How good is your judgement?":"Cât de bună e judecata ta?"};
 const fixed=[];
 {const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while((n=walk.nextNode())){const t=n.textContent.trim();if(RO[t]){const node=n,o=node.textContent;fixed.push(()=>node.textContent=lang==='ro'?o.replace(t,RO[t]):o)}}
@@ -972,50 +972,21 @@ function calLink(t,day){
 }
 
 // ---- Google Calendar, read only: events show in Your day ----
-const DENIED=['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest','selection_required'];
-let mcp=null,mcpAsked=false,cals=null,calsOff=null,gcal={key:null,off:[],events:[],err:null,loading:false,failed:0};
-const calsShown=()=>(cals||[]).filter(c=>!(set.calOff||[]).includes(c.id));
-// the list of calendars; if it can't be read, fall back to the main one
-function calsSync(){
-  if(!(ready&&mcp&&set.gcal)){calsOff?.();calsOff=cals=null;return}
-  if(calsOff)return;
-  calsOff=()=>{};
-  calsOff=mcp.watchTool('Google Calendar','list_calendars',{pageSize:250},ev=>{
-    const list=ev.type==='data'?ev.result.payload?.calendars:null;
-    if(list?.length)cals=list.filter(c=>c?.id).map(c=>({id:String(c.id),name:String(c.summary||c.id)}));
-    else if(!cals||DENIED.includes(ev.error?.code))cals=[{id:'',name:L('Main calendar','Calendarul principal')}];
-    week();timeline();
-  });
-}
-function gcalSync(){
-  calsSync();
-  const start=cals?weekFrom(selDay())[0]:null,ids=calsShown().map(c=>c.id),key=start?start+'|'+ids.join():null;
-  if(key===gcal.key)return;
-  gcal.off.forEach(f=>f());const state=gcal={key,off:[],events:[],err:null,loading:!!(key&&ids.length),failed:0};
-  if(!key)return;
-  const got={},bad={},zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const input={startTime:start+'T00:00:00',endTime:dkey(addDays(dayDate(start),8))+'T00:00:00',timeZone:zone,orderBy:'startTime',pageSize:250};
-  state.off=ids.map(id=>mcp.watchTool('Google Calendar','list_events',id?{...input,calendarId:id}:input,ev=>{
-    if(gcal!==state)return;
-    if(ev.type==='data'){
-      // a calendar with nothing that week answers without "events"
-      const p=ev.result.payload,list=p&&typeof p==='object'?p.events||[]:null;
-      if(list){got[id]=list;delete bad[id]}else bad[id]='shape';
-    }else{
-      bad[id]=ev.error.code||'upstream_error';
-      if(DENIED.includes(bad[id]))delete got[id];
-    }
-    state.events=ids.flatMap(i=>got[i]||[]);
-    state.loading=ids.some(i=>!got[i]&&!bad[i]);
-    state.failed=Object.keys(bad).length;
-    state.err=state.failed===ids.length?bad[ids[0]]:null;
-    week();timeline();
-  },{refetchInterval:300000}));
+let calendar=null,gcal={at:0,from:'',to:'',cals:null,events:[],failed:0},gbusy=false,gerr=null,gtried=0;
+const calsShown=()=>(gcal.cals||[]).filter(c=>!(set.calOff||[]).includes(c.id));
+// reads again every 5 minutes for as long as Google's pass lasts; after that the last events stay until Refresh
+async function gcalSync(){
+  if(!(ready&&calendar?.ready()&&set.gcal)||gbusy||Date.now()-gtried<300000)return;
+  gbusy=true;gtried=Date.now();const start=dayDate(weekFrom(dkey(new Date()))[0]);
+  try{const got=await calendar.read(dkey(addDays(start,-14)),dkey(addDays(start,70)));if(set.gcal){gcal=got;gerr=null}else calendar.forget()}
+  catch(e){console.warn('calendar',e.code||e);gerr=e.code||'error'}
+  gbusy=false;week();timeline();
 }
 function gcalOn(day){
-  const out=[],seen=new Set();
+  const out=[],seen=new Set();if(!set.gcal)return out;
+  const on=new Set(calsShown().map(c=>c.id));
   for(const e of gcal.events){
-    if(!e||e.status==='cancelled')continue;
+    if(!e||e.status==='cancelled'||!on.has(e.cal))continue;
     const id=String(e.id||'');if(id){if(seen.has(id))continue;seen.add(id)}
     const name=String(e.summary||L('(no title)','(fără titlu)')),link=String(e.htmlLink||'').startsWith('https://')?e.htmlLink:'';
     if(e.start?.date){if(e.start.date<=day&&day<(e.end?.date||day+'~'))out.push({id,name,link,all:true});continue}
@@ -1051,26 +1022,44 @@ function evSheet(){
       ...(x.link?[el('a',{className:'gadd',href:x.link,target:'_blank',rel:'noopener',textContent:L('Open in Google Calendar','Deschide în Google Calendar')})]:[]),
       btn(L('Close','Închide'),close)));
 }
-function gcalTurn(on){if(!guard())return;set.gcal=on;save('settings',set);render()}
-function gcalRetry(){mcp?.invalidate?.('Google Calendar').catch(()=>{});calsOff?.();calsOff=cals=null;gcal.key=undefined;gcalSync();timeline()}
+function gcalTurn(on){
+  if(!guard())return;
+  if(on&&!calendar?.ready())return gcalConnect();
+  set.gcal=on;save('settings',set);
+  if(!on){calendar?.forget();gcal={at:0,from:'',to:'',cals:null,events:[],failed:0};gerr=null;gtried=0}
+  render();
+}
+// leaves for Google's page and comes back; anything still being saved goes first
+async function gcalConnect(){
+  if(!calendar)return;
+  if(!navigator.onLine){$('note').textContent=L('No connection. Try again when you are online.','Fără conexiune. Încearcă din nou când ești online.');return}
+  for(let i=0;i<30&&sync?.state==='saving';i++)await new Promise(f=>setTimeout(f,100));
+  calendar.connect();
+}
+const gcalWhy=e=>e==='access_denied'?L('You did not give Ledger permission to read your calendar.','Nu i-ai dat lui Ledger voie să citească calendarul.')
+  :e==='partial'?L('Google needs both boxes ticked: seeing your calendars and seeing their events.','La Google trebuie bifate ambele căsuțe: calendarele și evenimentele lor.')
+  :e==='api_off'?L('The Google Calendar API is still switched off in your Google project.','Google Calendar API este încă oprit în proiectul tău Google.')
+  :e==='offline'?L('No connection to Google Calendar.','Fără conexiune la Google Calendar.')
+  :L('Could not read your calendar just now.','Calendarul nu a putut fi citit acum.')+' ('+e+')';
 // pick which calendars show; names come from Google, so they are set as text
 function calList(){
   const box=$('calList');if(box.contains(document.activeElement))return;
-  box.replaceChildren(...(set.gcal&&cals?cals.filter(c=>c.id).map(c=>el('label',{className:'it'},
+  box.replaceChildren(...(set.gcal&&gcal.cals?gcal.cals.map(c=>el('label',{className:'it'},
     el('input',{type:'checkbox',checked:!(set.calOff||[]).includes(c.id),onchange:e=>{if(!guard())return;const off=(set.calOff||[]).filter(x=>x!==c.id);if(!e.target.checked)off.push(c.id);set.calOff=off;e.target.blur();save('settings',set);render()}}),
     el('span',{className:'g',textContent:c.name}))):[]));
 }
 function gcalStatus(){
   const box=$('gcalNote'),link=(t,f)=>Object.assign(btn(t,f),{className:'link'}),say=t=>el('div',{className:'soft',textContent:t});
   let kids=[];
-  if(!mcp)kids=set.gcal&&mcpAsked?[say(L('Google Calendar is not available in this view.','Google Calendar nu e disponibil aici.'))]:[];
-  else if(!set.gcal)kids=set.gcal===false?[]:[link(L('Show my Google Calendar','Arată Google Calendar'),()=>gcalTurn(true))];
-  else if(!cals||gcal.loading)kids=[say(L('Loading your calendar…','Se încarcă calendarul…'))];
-  else if(gcal.err)kids=[say(['needs_reauth','server_not_connected'].includes(gcal.err)?L('Google Calendar is not connected. Connect it in claude.ai under Settings > Connectors, then try again.','Google Calendar nu e conectat. Conectează-l în claude.ai la Settings > Connectors, apoi încearcă iar.')
-    :['approval_required','not_in_manifest','blocked_by_policy'].includes(gcal.err)?L('This page is not allowed to read your calendar. Allow it when asked, or check your connector settings.','Pagina nu are voie să citească calendarul. Permite când ești întrebat sau verifică setările conectorului.')
-    :gcal.err==='selection_required'?L('Choose which Google Calendar to use, then try again.','Alege ce Google Calendar folosești, apoi încearcă iar.')
-    :L('Could not read your calendar just now.','Calendarul nu a putut fi citit acum.')),link(L('Try again','Încearcă iar'),gcalRetry)];
-  else{const n=calsShown().length;kids=[say(!n?L('All calendars are switched off in Settings.','Toate calendarele sunt oprite în Setări.'):L('Showing '+(n===1?'1 calendar':n+' calendars')+' from Google Calendar.',(n===1?'Un calendar':n+' calendare')+' din Google Calendar.')+(gcal.failed?L(' '+gcal.failed+' could not be read.',' '+gcal.failed+' nu au putut fi citite.'):''))]}
+  const err=calendar?.back?.error||(gerr==='expired'?null:gerr),connect=t=>link(t,gcalConnect);
+  if(!calendar||!ready)kids=[];
+  else if(!set.gcal)kids=[...(err?[say(gcalWhy(err))]:[]),...(set.gcal===false&&!err?[]:[connect(L('Show my Google Calendar','Arată Google Calendar'))])];
+  else if(!gcal.at)kids=gbusy?[say(L('Loading your calendar…','Se încarcă calendarul…'))]:[...(err?[say(gcalWhy(err))]:[]),connect(L('Connect Google Calendar','Conectează Google Calendar'))];
+  else{const n=calsShown().length,d=new Date(gcal.at),k=dkey(d),far=selDay()<gcal.from||selDay()>=gcal.to;
+    kids=[say(!n?L('All calendars are switched off in Settings.','Toate calendarele sunt oprite în Setări.')
+      :far?L('Calendar events are loaded from '+dayLabel(gcal.from)+' to '+dayLabel(gcal.to)+'.','Evenimentele din calendar sunt încărcate între '+dayLabel(gcal.from)+' și '+dayLabel(gcal.to)+'.')
+      :L('Google Calendar, updated ','Google Calendar, actualizat ')+(k===dkey(new Date())?'':dayLabel(k)+', ')+hhmm(d.getHours()*60+d.getMinutes())+'.'+(gcal.failed?L(' '+gcal.failed+' could not be read.',' '+gcal.failed+' nu au putut fi citite.'):'')),
+      ...(err?[say(gcalWhy(err))]:[]),...(calendar.ready()&&!err?[]:[connect(L('Refresh','Actualizează'))])]}
   calList();
   if(set.gcal&&gcalOn(selDay()).length)kids.unshift(say(L('Tap an event to add it to your tasks.','Apasă pe un eveniment ca să-l adaugi la sarcini.')));
   box.replaceChildren(...kids);
@@ -1714,11 +1703,13 @@ $('restore').onclick=()=>{
   say(same?L('Done. All '+n+' entries are in and match the backup.','Gata. Toate cele '+n+' înregistrări sunt aici și se potrivesc cu copia.'):L('Some entries do not match the backup. Keep the old Ledger and tell Claude.','Unele înregistrări nu se potrivesc cu copia. Păstrează vechiul Ledger și spune-i lui Claude.'));
 }}
 // called once by main.js, after this device is unlocked
-export function openLedger({openStore,email,lock,signOut}){
+export function openLedger({openStore,email,lock,signOut,calendar:c}){
+  calendar=c;calendar.load().then(d=>{if(d&&!gcal.at){gcal=d;week();timeline()}});
   $('email').textContent=email;$('lockDevice').onclick=lock;$('signOut').onclick=signOut;
   applyPrefs();render();
   col=openStore({
-    onDocs:docs=>{takeDocs(docs);ready=true;applyPrefs();render()},
+    onDocs:docs=>{takeDocs(docs);ready=true;applyPrefs();render();
+      if(calendar.back?.ok){calendar.back=null;if(!set.gcal)setTimeout(()=>{set.gcal=true;save('settings',set);render()})}},
     onStatus:s=>{sync=s;syncLine()},
   });
 }

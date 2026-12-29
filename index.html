@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com/calendar/v3/; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -209,8 +209,8 @@
   <div class="card"><h2 data-icon="review">Appearance</h2>
     <div class="label">Language</div><div class="seg" role="group" aria-label="Language" id="segLang"><button type="button" data-v="en">English</button><button type="button" data-v="ro">Română</button></div>
     <div class="label">Theme</div><div class="seg" role="group" aria-label="Theme" id="segTheme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
-  <div class="card" id="calCard" hidden><h2 data-icon="clock">Google Calendar</h2><div class="soft">Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.</div>
-    <div class="seg t10" role="group" aria-label="Show events" id="segCal"><button type="button" data-v="on">Show events</button><button type="button" data-v="off">Off</button></div><div id="calList"></div></div>
+  <div class="card" id="calCard"><h2 data-icon="clock">Google Calendar</h2><div class="soft">Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.</div>
+    <div class="seg t10" role="group" aria-label="Show events" id="segCal"><button type="button" data-v="on">Show events</button><button type="button" data-v="off">Off</button></div><div id="calList"></div><a class="gadd" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Remove Ledger’s access at Google</a></div>
   <div class="card" id="setLimitsCard"><h2 data-icon="bills">Monthly limits (RON)</h2><div id="setLimits"></div>
     <div class="label">Savings now</div><input class="full" id="setSav" type="number" min="0" step="100" aria-label="Savings now"></div>
   <div class="card" id="setHabitsCard"><h2 data-icon="habit">Habits</h2><div id="setHabits"></div><form class="row add" data-add="habit"><input id="hname" placeholder="New habit" aria-label="New habit" maxlength="60" required><select id="hgoal" aria-label="Goal this habit serves"></select><button>Add habit</button></form>

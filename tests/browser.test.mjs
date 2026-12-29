@@ -22,6 +22,7 @@ async function device(email = OWNER, opts = {}) {
   // stands in for Google's sign-in page
   await ctx.route('https://accounts.google.com/**', r => {
     const u = new URL(r.request().url()).searchParams;
+    if (u.get('response_type') === 'token') { opts.asked = u; return r.fulfill({ status: 302, headers: { location: u.get('redirect_uri') + '#state=' + (opts.badState || u.get('state')) + (opts.deny ? '&error=access_denied' : '&access_token=pass-123&token_type=Bearer&expires_in=3599&scope=' + encodeURIComponent(opts.scope || u.get('scope'))) } }); }
     const jwt = b64u({ alg: 'none', typ: 'JWT' }) + '.' + b64u({ iss: 'https://accounts.google.com', aud: 'cid', sub: 'g-' + email, email, email_verified: true, nonce: opts.badNonce || u.get('nonce') }) + '.';
     return r.fulfill({ status: 302, headers: { location: u.get('redirect_uri') + '#state=' + u.get('state') + '&id_token=' + jwt } });
   });
@@ -151,6 +152,37 @@ test('phone: the bottom bar is short, and sliding along it opens the tab under t
   await touch('touchEnd'); assert.equal(await open(), 'learn'); assert.equal(await p.locator('nav.drag').count(), 0); assert.equal(await p.evaluate(() => document.querySelector('.lens').style.getPropertyValue('--i')), '3');
   await p.waitForTimeout(80); await p.tap('nav [data-t=money]'); assert.equal(await open(), 'money'); await p.click('#gear'); assert.equal(await p.locator('.lens.off').count(), 1); await p.tap('nav [data-t=home]'); assert.equal(await open(), 'home'); assert.equal(await p.locator('.lens.off').count(), 0);
   await pc.page.click('nav [data-t=work]'); assert.equal(await pc.page.locator('.lens').isVisible(), false); await pc.page.click('nav [data-t=home]');
+});
+test('Google Calendar: asks to read only, shows events, keeps them offline, sealed, and forgets them when switched off', async () => {
+  const o = {}, d = await device(OWNER, o), p = d.page, calls = [], day = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv'); }; let mode = 'ok';
+  await d.ctx.route('https://www.googleapis.com/**', r => {
+    const q = r.request(), u = new URL(q.url()); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization' } });
+    calls.push([q.method(), u.pathname, q.headers().authorization]); const json = (b, status = 200) => r.fulfill({ status, headers: { 'access-control-allow-origin': '*' }, json: b });
+    if (mode === 'off') return json({ error: { code: 403, errors: [{ reason: 'accessNotConfigured' }] } }, 403); if (mode === 'expired') return json({}, 401);
+    if (u.pathname.endsWith('/calendarList')) return json({ items: [{ id: 'me@x', summary: 'Mine' }, { id: 'b#fam@x', summary: 'Long', summaryOverride: 'Family <i>x</i>' }, { id: 'gone@x', summary: 'Gone' }] });
+    if (u.pathname.includes('gone')) return json({}, 404);
+    if (u.pathname.includes('fam')) return json({ items: [{ id: 'e3', summary: 'Holiday', start: { date: day(0) }, end: { date: day(1) } }] });
+    return u.searchParams.get('pageToken') ? json({ items: [{ id: 'e2', status: 'cancelled', summary: 'Ghost', start: { dateTime: day(0) + 'T10:00:00' }, end: { dateTime: day(0) + 'T11:00:00' } }] })
+      : json({ nextPageToken: 'n', items: [{ id: 'e1', summary: 'Dentist kiwi', htmlLink: 'https://calendar.google.com/e1', start: { dateTime: day(0) + 'T09:00:00' }, end: { dateTime: day(0) + 'T10:30:00' } }] });
+  });
+  await d.signIn(); await p.fill('#p', PASS); await p.keyboard.press('Enter'); await status(p, 'synced');
+  const link = p.locator('#gcalNote button'), slot = p.locator('.slot.ev', { hasText: 'Dentist kiwi' });
+  o.deny = true; await link.click(); await p.waitForSelector('#gcalNote >> text=did not give Ledger permission');
+  o.deny = false; o.scope = 'https://www.googleapis.com/auth/calendar.events.readonly'; await link.click(); await p.waitForSelector('#gcalNote >> text=both boxes'); o.scope = null;
+  o.badState = 'forged'; await link.click(); await status(p, 'synced'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => sessionStorage.length + location.hash.length), 0); assert.equal(calls.length, 0); o.badState = null;
+  mode = 'off'; await link.click(); await p.waitForSelector('#gcalNote >> text=still switched off'); mode = 'ok'; await link.click(); await slot.waitFor(); await status(p, 'synced');
+  assert.equal(o.asked.get('scope'), 'https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.readonly'); assert.equal(o.asked.get('login_hint'), OWNER);
+  assert.ok(calls.every(c => c[0] === 'GET' && c[1].startsWith('/calendar/v3/') && c[2] === 'Bearer pass-123')); assert.equal(await p.evaluate(() => location.hash), '');
+  assert.match(await slot.textContent(), /09:00 – 10:30/); assert.equal(await p.textContent('#allDay'), 'Holiday'); assert.match(await p.textContent('#gcalNote'), /updated \d\d:\d\d\. 1 could not be read/); assert.equal(await p.locator('.slot', { hasText: 'Ghost' }).count(), 0);
+  if (process.env.SHOT) await p.screenshot({ path: '/tmp/cal.png', fullPage: true });
+  await p.click('#gear'); assert.equal(await p.locator('#calList .g').nth(1).textContent(), 'Family <i>x</i>'); await p.locator('#calList input').nth(1).uncheck(); await p.click('nav [data-t=home]'); assert.equal(await p.textContent('#allDay'), ''); await status(p, 'synced');
+  const kept = () => p.evaluate(() => new Promise(ok => { const r = indexedDB.open('ledger-device'); r.onsuccess = () => { const q = r.result.transaction('k').objectStore('k').get('calendar'); q.onsuccess = () => { r.result.close(); ok(q.result || null); }; }; })); assert.ok((await kept()).length > 100); assert.doesNotMatch(await kept(), /kiwi/);
+  // the hour is over: the events stay, with a Refresh; offline too
+  await p.evaluate(() => sessionStorage.clear()); await d.ctx.setOffline(true); await p.reload(); await slot.waitFor(); await link.filter({ hasText: 'Refresh' }).click(); await p.waitForSelector('#note >> text=No connection'); await d.ctx.setOffline(false);
+  await link.filter({ hasText: 'Refresh' }).click(); await p.waitForFunction(() => sessionStorage.length === 1); await slot.waitFor(); await p.waitForFunction(() => !document.querySelector('#gcalNote button'));
+  await slot.click(); await p.click('#evSheet >> text=Add to tasks'); assert.equal(await slot.count(), 0); await status(p, 'synced'); await phone.page.locator('[data-task]', { hasText: 'Dentist kiwi' }).waitFor(); assert.match(await phone.page.textContent('#gcalNote'), /Connect Google Calendar/);
+  await p.click('#gear'); await p.click('#segCal [data-v=off]'); assert.equal(await kept(), null); assert.equal(await p.evaluate(() => sessionStorage.length), 0); await status(p, 'synced');
+  assert.deepEqual(d.log.filter(x => !/40[134]|ERR_INTERNET|Failed to load|offline|cleardot\.gif/i.test(x)), []); await d.ctx.close();
 });
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
