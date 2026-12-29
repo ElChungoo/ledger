@@ -340,18 +340,24 @@ function openSlot(o){
   const name=el('input',{className:'name',value:t?t.name:'',maxLength:150,autocomplete:'off',placeholder:L('What is it?','Ce este?'),ariaLabel:L('Name','Nume')});
   const time=el('input',{type:'time',value:o.time,required:true,onchange:()=>{if(time.value){slot.time=time.value;timeline()}}});
   const dur=el('select',{onchange:()=>{slot.mins=+dur.value;timeline()}},...[...new Set([...DUR,o.mins])].sort((a,b)=>a-b).map(n=>el('option',{value:n,textContent:durText(n),selected:n===o.mins})));
-  const date=el('input',{type:'date',value:o.day,min:o.day<today?o.day:today});
+  const date=el('input',{type:'date',value:o.day,min:o.day<today?o.day:today,onchange:()=>repeats()});
+  const every=()=>{const d=dayDate(date.value||o.day);return{week:{type:'week',days:[d.getDay()]},month:{type:'month',day:d.getDate()}}};
+  const rep=el('select');
+  const repeats=()=>{const v=rep.value||(t?.rep?'keep':''),r=every(),same=k=>!!t?.rep&&repText(r[k])===repText(t.rep);
+    rep.replaceChildren(...[['',L("Doesn't repeat",'Nu se repetă')],...(t?.rep?[['keep',repText(t.rep)]]:[]),...['week','month'].filter(k=>!same(k)).map(k=>[k,repText(r[k])])].map(([k,n])=>el('option',{value:k,textContent:n})));
+    rep.value=v==='week'||v==='month'?(same(v)?'keep':v):v};
+  repeats();
   const save=()=>{
     if(!guard()||!slot)return;const title=name.value.trim();
     if(!title){name.focus();return}
     if(!time.value){time.focus();return}
-    const key=slot.key,change={name:title,time:time.value,mins:+dur.value},moved=!ahead&&date.value&&date.value!==o.day?date.value:null,when=span(change.time,change.mins);
+    const key=slot.key,change={name:title,time:time.value,mins:+dur.value,...(ahead||rep.value==='keep'?{}:rep.value?{rep:every()[rep.value]}:t?.rep?{rep:null}:{})},moved=!ahead&&date.value&&date.value!==o.day?date.value:null,when=span(change.time,change.mins);
     if(!key)put('t-'+uid(),{done:null,on:moved||o.day,...change});
     else if(items[key])put(key,{...items[key],...change,...(moved?{on:moved}:{})});
-    closeSlot();$('note').textContent=(key?L('Saved: ','Salvat: '):L('Added: ','Adăugat: '))+title+', '+(moved?dayLabel(moved)+', ':'')+when+'.';
+    closeSlot();$('note').textContent=(key?L('Saved: ','Salvat: '):L('Added: ','Adăugat: '))+title+', '+(moved?dayLabel(moved)+', ':'')+when+(change.rep?', '+repText(change.rep):'')+'.';
   };
   const form=el('form',{onsubmit:e=>{e.preventDefault();save()},onkeydown:e=>{if(e.key==='Escape')closeSlot()}},name,
-    el('div',{className:'row'},el('label',{},L('Starts','Începe'),time),el('label',{},L('How long','Cât durează'),dur),...(ahead?[]:[el('label',{},L('Day','Ziua'),date)])),
+    el('div',{className:'row two'},el('label',{},L('Starts','Începe'),time),el('label',{},L('How long','Cât durează'),dur),...(ahead?[]:[el('label',{},L('Day','Ziua'),date),el('label',{},L('Repeat','Repetare'),rep)])),
     ...(t?.rep?[el('div',{className:'soft',textContent:'↻ '+repText(t.rep)+'. '+L('A new name, time or length also counts for the next ones.','Numele, ora sau durata nouă se aplică și la următoarele.')})]:[]),
     el('div',{className:'row'},el('button',{className:'pri',textContent:t?L('Save','Salvează'):L('Add','Adaugă')}),
       ...(t?[del(()=>{const k=slot?.key;closeSlot();if(k)drop(k)},t.rep?L('Delete task and stop repeating','Șterge sarcina și oprește repetarea'):L('Delete task','Șterge sarcina'))]:[]),btn(L('Close','Închide'),closeSlot)));
@@ -1155,12 +1161,13 @@ document.querySelectorAll('form[data-add]').forEach(f=>f.onsubmit=ev=>{
 function defaults(){$('jconf').value='70';$('jdate').value=dkey(addDays(new Date(),30))}
 $('jconf').replaceChildren(...CONF.map(c=>el('option',{value:c,textContent:c+'%'})));defaults();
 setInterval(()=>{week();dayLog();overview();timeline();glass()},60000);
+function lensTo(){const i=[...document.querySelectorAll('nav button')].findIndex(b=>b.dataset.t===openTab),l=document.querySelector('.lens');l.classList.toggle('off',i<0);if(i>=0)l.style.setProperty('--i',i)}
 function show(tab){
   if(tab==='settings'&&openTab!=='settings')back=openTab;
   openTab=tab;
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));
   document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==tab);
-  $('gear').setAttribute('aria-pressed',tab==='settings');
+  $('gear').setAttribute('aria-pressed',tab==='settings');lensTo();
   $('strip').hidden=tab!=='home';week();plan();checkSlot();scrollTo(0,0);
 }
 document.querySelectorAll('#segLearn button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -1170,6 +1177,14 @@ $('entry').onsubmit=ev=>{ev.preventDefault();if(!guard())return;const title=$('e
   if(!addLearn(k,title,$('ewhy').value.trim(),$('egoal').value,+$('ehours').value))return;
   $('etitle').value='';$('ewhy').value='';$('egoal').value='';$('note').textContent=L('Added to Next.','Adăugat la Urmează.')};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+// slide along the bottom bar: the highlight follows the finger and the tab under it opens on release
+{const nav=document.querySelector('nav'),tabs=[...nav.querySelectorAll('button')],phone=matchMedia('(max-width:1023.98px)');let id=null,x0=0,slid=false,at=0;
+const follow=x=>{const r=nav.getBoundingClientRect(),w=r.width/tabs.length;const i=Math.max(0,Math.min(tabs.length-1,(x-r.left)/w-.5));at=Math.round(i);nav.querySelector('.lens').classList.remove('off');nav.querySelector('.lens').style.setProperty('--i',i);tabs.forEach((b,n)=>b.classList.toggle('near',n===at))};
+const end=go=>{if(id===null)return;id=null;if(!slid)return;nav.classList.remove('drag');tabs.forEach(b=>b.classList.remove('near'));setTimeout(()=>slid=false,50);if(go&&tabs[at].dataset.t!==openTab)show(tabs[at].dataset.t);else lensTo()};
+nav.addEventListener('pointerdown',e=>{if(!phone.matches||!e.isPrimary||e.button)return;id=e.pointerId;x0=e.clientX;slid=false});
+nav.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!slid){if(Math.abs(e.clientX-x0)<8)return;slid=true;nav.setPointerCapture(id);nav.classList.add('drag')}follow(e.clientX)});
+nav.addEventListener('pointerup',e=>{if(e.pointerId===id)end(true)});nav.addEventListener('pointercancel',e=>{if(e.pointerId===id)end(false)});
+nav.addEventListener('click',e=>{if(slid){e.stopPropagation();e.preventDefault()}},true)}
 const pref=(k,v,store)=>{set[k]=v;try{localStorage.setItem(store,v)}catch(e){}if(ready)save('settings',set)};
 document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>{lang=b.dataset.v;pref('lang',lang,'lang');$('note').textContent='';$('restoreNote').textContent='';applyPrefs();restoreLabel();render()});
 document.querySelectorAll('#segTheme button').forEach(b=>b.onclick=()=>{theme=b.dataset.v;pref('theme',theme,'mode');paintMode()});
