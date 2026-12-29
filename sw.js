@@ -1,6 +1,6 @@
 // Keeps a copy of the app itself on the device so it opens without internet. Entries are not handled here.
 // Change VERSION with every release: that is what makes devices fetch the new files.
-const VERSION = 'trial-2';
+const VERSION = 'trial-3';
 const FILES = ['./', 'app.css', 'config.js', 'manifest.webmanifest', 'js/main.js', 'js/crypto.js', 'js/device.js', 'js/auth.js', 'js/store.js',
   'vendor/firebase.js', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['latin', 'latin-ext'].flatMap(l => [400, 500, 600, 700].map(w => `fonts/outfit-${l}-${w}-normal.woff2`))];
