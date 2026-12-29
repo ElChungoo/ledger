@@ -21,7 +21,7 @@ export function fakeBackup(now = new Date()) {
   const goal = 'g-' + uid(-40), debt = 'd-' + uid(-12), pipe = 'p-' + uid(-20);
   items[goal] = { name: 'Finish a pretend course', due: K(40), pct: 35 };
   items['t-' + uid(-3)] = { name: 'Water the plastic plant', done: null }; items['t-' + uid(-2)] = { name: 'Imaginary gym', done: null, on: K(0), time: '18:00', mins: 60 };
-  items['t-' + uid(-5)] = { name: 'Old chore', done: K(-4), on: K(-4) }; items['t-' + uid(-1)] = { name: 'Weekly thing', done: null, on: K(2), rep: { type: 'week', days: [day(2).getDay()] }, sid: 'series1' };
+  items['t-' + uid(-5)] = { name: 'Old chore', done: K(-4), on: K(-4) }; items['t-' + uid(-1)] = { name: 'Weekly thing', done: null, on: K(2), time: '15:00', mins: 45, rep: { type: 'week', days: [day(2).getDay()] }, sid: 'series1' };
   items[pipe] = { name: 'Lemonade stand', next: 'Buy lemons', due: K(1), stage: 'Active' }; items['p-' + uid(-30)] = { name: 'Kite shop', next: '', due: '', stage: 'Won', won: K(-9) };
   items['j-' + uid(-31)] = { what: 'Paint the shed blue', why: 'Looks nicer', check: K(-1), conf: 70, result: '' }; items['j-' + uid(-50)] = { what: 'Skip the fair', why: '', check: K(-20), conf: 80, result: 'As expected' };
   items['w-' + K(-((now.getDay() + 6) % 7))] = { d: ['One', 'Two', ''], done: [false, true, false] };

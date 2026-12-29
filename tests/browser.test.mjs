@@ -103,6 +103,33 @@ test('lengths typed in the quick bar reach the day calendar, and no scroll bar s
   assert.equal(await p.evaluate(() => innerWidth - document.documentElement.clientWidth), 0); await p.evaluate(() => scrollTo(0, 400)); assert.ok(await p.evaluate(() => scrollY) > 100); await p.evaluate(() => scrollTo(0, 0));
   if (process.env.SHOT) { await status(p, 'synced'); await p.screenshot({ path: process.env.SHOT, fullPage: true }); }
 });
+test('Your day: tap an hour to add, tap a task to change, move or delete it', async () => {
+  for (const [d, tap] of [[pc, 'click'], [phone, 'tap']]) {
+    const p = d.page, n = tap, sheet = p.locator('#slotSheet'), slot = t => p.locator('#timeline .slot', { hasText: t }); await p.click('nav [data-t=home]'); 
+    const at = async h => { await p.evaluate(() => document.getElementById('timeline').scrollIntoView({ block: 'center' })); const r = await p.evaluate(() => { const b = document.getElementById('timeline'), q = b.getBoundingClientRect(); return { x: q.x + q.width - 20, y: q.y, first: +b.dataset.first }; }); return [r.x, r.y + 9 + (h - r.first) * 44 + 4]; };
+    await (tap === 'tap' ? p.touchscreen.tap(...await at(12)) : p.mouse.click(...await at(12))); await sheet.waitFor();
+    assert.equal(await sheet.locator('[type=time]').inputValue(), '12:00'); assert.equal(await p.locator('.slot.draft').count(), 1);
+    await sheet.locator('.name').fill('tapped ' + n); await sheet.locator('select').selectOption('90'); assert.equal(Math.round((await p.locator('.slot.draft').boundingBox()).height), 65);
+    if (process.env.SHOT) await p.screenshot({ path: `/tmp/sheet-${n}.png` });
+    await (tap === 'tap' ? p.touchscreen.tap(...await at(13)) : p.mouse.click(...await at(13))); assert.equal(await sheet.locator('.name').inputValue(), 'tapped ' + n); assert.equal(await sheet.locator('[type=time]').inputValue(), '13:00');
+    await sheet.locator('.pri').click(); assert.equal(await sheet.isHidden(), true); assert.match(await slot('tapped ' + n).textContent(), /13:00 – 14:30/); assert.equal(await p.locator('.slot.draft').count(), 0);
+    await slot('tapped ' + n)[tap](); await sheet.locator('[type=time]').fill('10:00'); await sheet.locator('select').selectOption('180'); await sheet.locator('.pri').click(); assert.match(await slot('tapped ' + n).textContent(), /10:00 – 13:00/);
+    await slot('tapped ' + n)[tap](); const day = await sheet.locator('[type=date]').inputValue(), next = new Date(day + 'T12:00'); next.setDate(next.getDate() + 1); const k = next.toLocaleDateString('sv');
+    await sheet.locator('[type=date]').fill(k); await sheet.locator('.pri').click(); assert.equal(await slot('tapped ' + n).count(), 0);
+    if (!await p.locator(`[data-day="${k}"]`).count()) await p.click('#nextWeek'); await p.click(`[data-day="${k}"]`); await slot('tapped ' + n)[tap](); await sheet.locator('text=Delete').click(); await sheet.locator('text=Confirm').click(); assert.equal(await slot('tapped ' + n).count(), 0);
+    await p.click('#toNow'); const y = await p.evaluate(() => [...document.querySelectorAll('[data-day]')].map(b => b.dataset.day)); const past = y.filter(x => x < day).at(-1);
+    if (past) { await p.click(`[data-day="${past}"]`); await p.mouse.click(...await at(12)); assert.equal(await sheet.isHidden(), true); await p.click('#toNow'); }
+    await status(p, 'synced');
+  }
+});
+test('Your day: a later turn of a repeating task changes the series and keeps its day', async () => {
+  const p = phone.page, sheet = p.locator('#slotSheet'), slot = p.locator('#timeline .slot', { hasText: 'Weekly thing' }), day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
+  const go = async n => { for (let i = 0; i < 3 && !await p.locator(`[data-day="${day(n)}"]`).count(); i++) await p.click('#nextWeek'); await p.click(`[data-day="${day(n)}"]`); };
+  await go(9); await slot.tap(); await sheet.waitFor(); assert.equal(await sheet.locator('[type=date]').count(), 0); await sheet.locator('text=also counts for the next ones').waitFor();
+  if (process.env.SHOT) await p.screenshot({ path: '/tmp/sheet-rep.png' });
+  await sheet.locator('[type=time]').fill('16:00'); await sheet.locator('.pri').click(); assert.match(await slot.textContent(), /16:00/);
+  await p.click('#toNow'); await go(2); assert.match(await slot.textContent(), /16:00/); await slot.tap(); assert.equal(await sheet.locator('[type=date]').inputValue(), day(2)); await sheet.locator('text=Close').click(); await p.click('#toNow'); await status(p, 'synced');
+});
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
   b.money[m].push({ id: 'zz1', cat: evil, amt: 900, inc: false, note: evil, day: 1 }, { id: 'zz2', cat: '<img/src=x/onerror=window.hacked=1>', amt: 5, inc: true, note: '', day: 1 });
