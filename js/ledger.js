@@ -1,3 +1,4 @@
+import {parseTime,tok,joinTok} from './times.js';
 const $=i=>document.getElementById(i);
 let lang='en',theme=null;
 try{lang=(localStorage.getItem('lang')||navigator.language).startsWith('ro')?'ro':'en';theme=localStorage.getItem('mode')}catch(e){}
@@ -262,7 +263,8 @@ function overview(){
 }
 const mins=t=>{const [h,m]=t.split(':');return h*60+ +m};
 const hhmm=n=>pad(Math.floor(n/60)%24)+':'+pad(n%60);
-const DUR=[15,30,45,60,90,120,180,240];
+const span=(time,len)=>time+' – '+hhmm(mins(time)+len);
+const DUR=[15,30,45,60,90,120,150,180,240,300,360,480,600,720];
 const durText=n=>n<60?n+' min':+(n/60).toFixed(2)+' h';
 const patch=(key,change)=>{if(guard()&&items[key])put(key,{...items[key],...change})};
 let openTask=null,openSoon=false;
@@ -276,7 +278,7 @@ function toToday(list){
 function taskRow(t){
   const today=dkey(new Date()),sel=selDay(),before=sel<today,open=openTask===t.key;
   const at=t.time&&(t.on===sel||(sel===today&&t.on>sel))?t.time:'';
-  const meta=[at,t.on&&!t.done&&t.on<today&&!before?L('from ','din ')+dayLabel(t.on):'',t.time&&t.on&&!at&&!t.done&&t.on>=today?L('planned ','planificat ')+dayLabel(t.on)+', '+t.time:'',t.rep?'↻ '+repText(t.rep):'',t.ev?L('from Google Calendar','din Google Calendar'):''].filter(Boolean).join(' · ');
+  const meta=[at&&t.mins?span(at,t.mins):at,t.on&&!t.done&&t.on<today&&!before?L('from ','din ')+dayLabel(t.on):'',t.time&&t.on&&!at&&!t.done&&t.on>=today?L('planned ','planificat ')+dayLabel(t.on)+', '+t.time:'',t.rep?'↻ '+repText(t.rep):'',t.ev?L('from Google Calendar','din Google Calendar'):''].filter(Boolean).join(' · ');
   const name=el('button',{type:'button',className:'g task'+(t.done?' done':''),onclick:()=>{openTask=open?null:t.key;document.activeElement?.blur();tasks();$('tasks').querySelector('[data-task="'+t.key+'"]')?.focus()}},
     el('span',{textContent:t.name}),el('small',{textContent:meta||L('Time, day, repeat','Oră, zi, repetare'),className:meta?'':'hint'}));
   name.dataset.task=t.key;name.setAttribute('aria-expanded',open);
@@ -341,6 +343,7 @@ function timeline(){
   const hrs=Array.from({length:last-first+1},(_,i)=>el('div',{className:'hr',style:'top:'+(i*H+9)+'px'},el('span',{textContent:pad((first+i)%24)+':00'})));
   const slots=ev.map(e=>{const text=hhmm(e.from)+' '+e.name;
     const x=el(e.cal?'button':'div',{...(e.cal?{type:'button',onclick:()=>pickEvent(e)}:{}),className:'slot'+(e.cal?' ev':'')+(e.done?' done':sel===today&&nm>=e.from&&nm<e.to?' current':''),textContent:text,title:text+' ('+durText(e.to-e.from)+')',style:`top:${Y(e.from)}px;height:${Math.max(MIN,(e.to-e.from)/60*H-1)}px;left:calc(46px + (100% - 46px) * ${e.lane/e.of});width:calc((100% - 46px) / ${e.of} - 3px)`});
+    if(e.to-e.from>=60)x.replaceChildren(el('b',{textContent:e.name}),el('small',{textContent:hhmm(e.from)+' – '+hhmm(e.to)}));
     if(!e.cal)x.setAttribute('role','listitem');return x});
   const line=sel===today&&nm>=first*60&&nm<=last*60?[el('div',{className:'now',style:'top:'+Y(nm)+'px',title:L('Now','Acum')})]:[];
   box.replaceChildren(...hrs,...slots,...line);
@@ -806,9 +809,7 @@ function render(){
 // ---- planning: other days and repeating tasks ----
 const WD={sunday:0,sun:0,duminica:0,monday:1,mon:1,luni:1,tuesday:2,tue:2,tues:2,marti:2,wednesday:3,wed:3,miercuri:3,thursday:4,thu:4,thur:4,thurs:4,joi:4,friday:5,fri:5,vineri:5,saturday:6,sat:6,sambata:6};
 const MON={jan:1,january:1,ian:1,ianuarie:1,feb:2,february:2,februarie:2,mar:3,march:3,martie:3,apr:4,april:4,aprilie:4,may:5,mai:5,jun:6,june:6,iun:6,iunie:6,jul:7,july:7,iul:7,iulie:7,aug:8,august:8,sep:9,sept:9,september:9,septembrie:9,oct:10,october:10,octombrie:10,nov:11,november:11,noiembrie:11,noi:11,dec:12,december:12,decembrie:12};
-const tok=s=>s.replace(/,/g,' , ').split(/\s+/).filter(Boolean);
 const key_=w=>plain(String(w||'').toLowerCase()).replace(/\.$/,'');
-const joinTok=a=>a.join(' ').replace(/ ,/g,',').replace(/^[,\s]+|[,\s]+$/g,'');
 const monthLen=(y,m)=>new Date(y,m+1,0).getDate();
 const repOn=(r,k)=>{const d=dayDate(k);return r.type==='week'?r.days.includes(d.getDay()):d.getDate()===Math.min(r.day,monthLen(d.getFullYear(),d.getMonth()))};
 const nextOn=(r,after)=>{for(let i=1;i<=62;i++){const k=dkey(addDays(dayDate(after),i));if(repOn(r,k))return k}return after};
@@ -840,26 +841,6 @@ function parseRepeat(text){
       if(days.length)rep={type:'week',days:[...new Set(days)]};else if(every&&type==='week')rep={type,days:null};
     }
     if(rep)return{rep,rest:joinTok([...t.slice(0,from),...t.slice(j)])};
-  }
-  return null;
-}
-// "10 AM", "10:30pm", "14:00", "at 14.30", "la 8": found anywhere in the text
-const TIMES=[
-  /(^|[\s,])(?:(?:at|la|ora|@)\s*)*(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*([ap])\.?m\.?(?=$|[\s,])/i,
-  /(^|[\s,])(?:(?:at|la|ora|@)\s*)*([01]?\d|2[0-3]):([0-5]\d)(?=$|[\s,])/i,
-  /(^|[\s,])(?:(?:at|la|ora|@)\s*)+([01]?\d|2[0-3])\.([0-5]\d)(?=$|[\s,])/i,
-  /(^|[\s,])(?:(?:at|la|ora|@)\s*)+([01]?\d|2[0-3])(?=$|,|\s+(?:today|tomorrow|azi|m[aâ]ine|with|cu)(?![\p{L}]))/iu,
-  /(^|^(?:today|tomorrow|azi|m[aâ]ine)[\s,]+)(?:(?:at|la|ora)\s+)+([01]?\d|2[0-3])(?=\s)/i];
-function parseTime(text){
-  for(let i=0;i<TIMES.length;i++){
-    const m=text.match(TIMES[i]);if(!m)continue;
-    let h=+m[2];
-    if(i===0)h=h%12+(m[4].toLowerCase()==='p'?12:0);
-    else if(i>2&&h>0&&h<8)h+=12; // "at 5" means the afternoon
-    const before=text.slice(0,m.index+m[1].length);let after=text.slice(m.index+m[0].length),len;
-    const dur=after.match(/^[\s,]*(?:(?:for|timp de)\s+)?(\d+(?:[.,]\d+)?)\s*(h|min|m)(?![\p{L}])/iu);
-    if(dur&&joinTok(tok(before+' '+after.slice(dur[0].length)))){const n=Math.round(parseFloat(dur[1].replace(',','.'))*(/^h/i.test(dur[2])?60:1));if(n>0){len=Math.min(720,n);after=after.slice(dur[0].length)}}
-    return{time:pad(h)+':'+(i>2?'00':m[3]||'00'),len,rest:joinTok(tok(before+' '+after))};
   }
   return null;
 }
@@ -1068,7 +1049,7 @@ $('form').onsubmit=ev=>{
   if(every?.daily){note_(L('Daily things are habits. Add it in Settings, under Habits.','Lucrurile zilnice sunt obiceiuri. Adaugă-l în Setări, la Obiceiuri.'));return}
   if(every?.unsupported){note_(L('Repeats work weekly or monthly: every mon gym, every month 1 rent.','Repetarea merge săptămânal sau lunar: fiecare luni sală, lunar 1 chirie.'));return}
   // the time comes out first, so day words and the name can be in any order
-  let text=every?every.rest:raw;const clock=parseTime(text),time=clock?.time,len=clock?.len;
+  let text=every?every.rest:raw;const clock=parseTime(text,{isMoney:moneyWord,isDay:b=>{const w=tok(b).map(key_);return [1,2,3].some(n=>w.length>=n&&dayAt(w,w.length-n)?.n===n)}}),time=clock?.time,len=clock?.len;
   if(clock)text=clock.rest;
   let day=parseDay(text,!!clock);
   if(!day){const y=text.match(/^(\+?\s*\d.*\S)\s+(?:yesterday|ieri)$/i);if(y)day={date:dkey(addDays(new Date(),-1)),rest:y[1]}}
@@ -1090,7 +1071,7 @@ $('form').onsubmit=ev=>{
     const title=text.trim().slice(0,150);
     if(!title){note_(L('Add what the task is, for example every mon gym.','Scrie și ce sarcină e, de exemplu fiecare luni sală.'));return}
     put('t-'+uid(),{name:title,done:null,...(on?{on}:{}),...(time?{time}:{}),...(len?{mins:len}:{}),...(repeat?{rep:repeat}:{})});
-    note_(L('Task added','Sarcină adăugată')+(on?L(' for ',' pentru ')+dayLabel(on):L(' under Today',' pe Azi'))+(time?L(' at ',' la ')+time:'')+((repeat?', '+repText(repeat):'')+'.').replace('..','.'));
+    note_(L('Task added','Sarcină adăugată')+(on?L(' for ',' pentru ')+dayLabel(on):L(' under Today',' pe Azi'))+(time?(len?', '+span(time,len):L(' at ',' la ')+time):'')+((repeat?', '+repText(repeat):'')+'.').replace('..','.'));
     $('q').value='';return}
   if(day)$('q').value=text;
   const h=text.match(/^(\d+(?:[.,]\d+)?)\s*(h|hr|hrs|hours?|ore|m|min|mins|minutes?|minute)(?![\p{L}])\s*(.*)$/iu);
@@ -1648,7 +1629,6 @@ function takeDocs(docs){
   months=next;items=ni;hours=nh;hlog=nl;wlog=nw;
 }
 const ITEM=/^[tpgjwbadxs]-/;
-const allDocs=()=>({config:cfg,settings:set,...items,...Object.fromEntries([...Object.entries(months).map(([k,v])=>['m-'+k,{items:v}]),...Object.entries(hours).map(([k,v])=>['h-'+k,{items:v}]),...Object.entries(hlog).map(([k,v])=>['hl-'+k,{days:v}]),...Object.entries(wlog).map(([k,v])=>['wa-'+k,{days:v}])])});
 // returns the documents in a backup, or null when the text is not one
 function readBackup(text){
   let b;try{b=JSON.parse(text)}catch{return null}
@@ -1669,8 +1649,7 @@ $('restore').onclick=()=>{
   if(!docs){armed=false;label();say(L('That is not a full Ledger backup. Nothing was changed.','Asta nu e o copie completă Ledger. Nu s-a schimbat nimic.'));return}
   const n=Object.values(docs).reduce((a,d)=>a+(Array.isArray(d.items)?d.items.length:0),0)+Object.keys(docs).filter(k=>ITEM.test(k)).length;
   if(!armed){armed=true;label();say(L('This backup holds '+n+' entries.','Copia are '+n+' înregistrări.'));return}
-  armed=false;for(const id of Object.keys(allDocs()))if(!docs[id])col.remove(id);
-  for(const [id,d] of Object.entries(docs))col.set(id,d);
+  armed=false;col.replaceAll(docs);
   const same=col.matches(docs);
   set={limits:{...DEF},sav:null,inc:null,spd:null};takeDocs(docs);
   $('restoreText').value='';label();applyPrefs();render();

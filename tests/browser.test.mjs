@@ -94,6 +94,15 @@ test('a backup comes in whole, on both devices, and copies back out the same', a
   await status(phone.page, 'synced'); assert.deepEqual(clean(await out(phone.page)), clean(b));
   await p.reload(); await status(p, 'synced'); assert.deepEqual(clean(await out(p)), clean(b)); assert.equal(await p.locator('text=pineapple secret').count(), 0);
 });
+test('lengths typed in the quick bar reach the day calendar, and no scroll bar shows', async () => {
+  const p = pc.page, slot = n => p.locator('#timeline .slot', { hasText: n }); await p.click('nav [data-t=home]');
+  await say(p, '14:00 longlift 2h'); assert.match(await p.textContent('#note'), /14:00 – 16:00/); await say(p, 'widework 9-17'); await say(p, '11:00 shortcall'); await say(p, 'fri 14-16 fridaything');
+  const h = async n => (await slot(n).boundingBox()).height; assert.equal(Math.round(await h('longlift')), 87); assert.equal(Math.round(await h('widework')), 351); assert.equal(Math.round(await h('shortcall')), 22);
+  assert.match(await slot('longlift').textContent(), /14:00 – 16:00/); assert.match(await p.locator('[data-task]', { hasText: 'widework' }).textContent(), /09:00 – 17:00/);
+  assert.equal(await p.locator('.soon', { hasText: 'fridaything' }).count() + await slot('fridaything').count() > 0, true);
+  assert.equal(await p.evaluate(() => innerWidth - document.documentElement.clientWidth), 0); await p.evaluate(() => scrollTo(0, 400)); assert.ok(await p.evaluate(() => scrollY) > 100); await p.evaluate(() => scrollTo(0, 0));
+  if (process.env.SHOT) { await status(p, 'synced'); await p.screenshot({ path: process.env.SHOT, fullPage: true }); }
+});
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
   b.money[m].push({ id: 'zz1', cat: evil, amt: 900, inc: false, note: evil, day: 1 }, { id: 'zz2', cat: '<img/src=x/onerror=window.hacked=1>', amt: 5, inc: true, note: '', day: 1 });

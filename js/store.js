@@ -1,5 +1,5 @@
 // Encrypted records in Firestore. Firestore keeps its own offline copy, which holds only sealed records too.
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocFromServer, onSnapshot, runTransaction, setDoc } from '../vendor/firebase.js';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocFromServer, onSnapshot, runTransaction, setDoc, writeBatch } from '../vendor/firebase.js';
 import { nameOf, open, seal } from './crypto.js';
 import { boxOf, join, split } from './books.js';
 
@@ -88,8 +88,9 @@ export function openStore(db, uid, keys, { onDocs, onStatus }) {
       }
       for (const [, o] of ops) o.sent = true;
       // saved on this device at once; the promise ends when the server has it, which can be much later
-      Promise.all([...boxes].map(([box, e]) => setDoc(doc(all, box), { v: 2, e }, { merge: true })))
-        .then(() => { for (const [, o] of ops) o.seen = true; if (settled === turn) { dropSeen(); show(); } }, undo);
+      // one batch: another device gets all of it or none of it
+      const batch = writeBatch(db); for (const [box, e] of boxes) batch.set(doc(all, box), { v: 2, e }, { merge: true });
+      batch.commit().then(() => { for (const [, o] of ops) o.seen = true; if (settled === turn) { dropSeen(); show(); } }, undo);
     }).catch(undo);
   }
   const partsOf = id => [...view.keys()].filter(k => k === id || k.startsWith(id + '/'));
@@ -97,6 +98,13 @@ export function openStore(db, uid, keys, { onDocs, onStatus }) {
     set(id, data) {
       const next = split(id, data), changes = new Map();
       for (const k of partsOf(id)) if (!next.has(k)) changes.set(k, null);
+      for (const [k, v] of next) if (view.get(k) !== v) changes.set(k, v);
+      write(changes);
+    },
+    // swaps everything for these documents, as one change
+    replaceAll(docs) {
+      const next = new Map(Object.entries(docs).flatMap(([id, d]) => [...split(id, d)])), changes = new Map();
+      for (const k of view.keys()) if (!next.has(k)) changes.set(k, null);
       for (const [k, v] of next) if (view.get(k) !== v) changes.set(k, v);
       write(changes);
     },

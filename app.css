@@ -19,3 +19,4 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid #C89B6D;outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .code{font-size:20px;font-weight:600;letter-spacing:.04em;background:var(--tile);border-radius:14px;padding:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
