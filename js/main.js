@@ -14,9 +14,11 @@ const btn = (text, onclick, className = '') => el('button', { type: 'button', te
 // never run inside another website's page
 if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('framed'); }
 
-let draw = () => {}, stop = null;
+let draw = () => {}, opened = null;
 function screen(f) { draw = () => $('screen').replaceChildren(...f()); draw(); }
 $('lang').onclick = () => { lang = lang === 'ro' ? 'en' : 'ro'; localStorage.setItem('lang', lang); paint(); };
+const dark = matchMedia('(prefers-color-scheme: dark)').matches, mode = localStorage.getItem('mode');
+document.documentElement.dataset.mode = mode === 'light' || mode === 'dark' ? mode : dark ? 'dark' : 'light';
 function paint() { document.documentElement.lang = lang; $('lang').textContent = lang === 'ro' ? 'English' : 'Română'; draw(); }
 
 if (!config.firebase.apiKey) {
@@ -58,7 +60,7 @@ function signInScreen(message) {
     problem(message?.()), btn(L('Sign in with Google', 'Intră cu Google'), () => startSignIn(config.googleClientId), 'go'))]);
 }
 async function signOutAll() {
-  stop?.(); stop = null; await clearKeys(); await F.signOut(auth);
+  await clearKeys(); await F.signOut(auth);
 }
 function wrongAccount(user) {
   screen(() => [card(el('h1', { textContent: L('This is not your Ledger', 'Acesta nu este Ledger-ul tău') }),
@@ -106,33 +108,18 @@ function recoverScreen(user, record) {
         await saveVaultRecord(db, user.uid, next); await saveKeys(user.uid, keys); mainScreen(user, keys);
       }), el('div', { className: 'row' }, btn(L('Back', 'Înapoi'), () => unlockScreen(user, record), 'link')))]);
 }
-function mainScreen(user, keys) {
-  let state = null, bad = null;
-  const store = openStore(db, user.uid, keys, e => { if (e.code === 'permission-denied') wrongAccount(user); else { bad = e; draw(); } });
-  stop?.();
-  const input = el('input', { id: 'q', autocomplete: 'off', maxLength: 150 }), list = el('div'), status = el('p', { className: 'soft', id: 'status' }), err = problem();
-  const watch = p => p.catch(e => { err.textContent = reason(e); });
-  const add = el('form', { className: 'add' }, input, el('button', { className: 'go', textContent: '+', ariaLabel: 'Add' }));
-  add.onsubmit = ev => {
-    ev.preventDefault(); const text = input.value.trim(); if (!text) return; input.value = '';
-    watch(store.set('t-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { name: text, at: Date.now() }));
-  };
-  screen(() => {
-    input.placeholder = L('Type a fake test entry', 'Scrie o înregistrare de test, inventată'); input.ariaLabel = input.placeholder;
-    const docs = (state?.docs || []).sort((a, b) => b.data.at - a.data.at);
-    list.replaceChildren(...docs.map(d => el('div', { className: 'it' }, el('span', { textContent: d.data.name }), btn(L('Delete', 'Șterge'), () => watch(store.remove(d.id))))));
-    status.textContent = !state ? L('Loading…', 'Se încarcă…') : state.waiting ? L('Saved on this device, waiting to sync.', 'Salvat pe acest dispozitiv, așteaptă sincronizarea.')
-      : state.fromCache ? L('Offline. Showing what is on this device.', 'Offline. Arăt ce este pe acest dispozitiv.') : L('Synced.', 'Sincronizat.');
-    status.dataset.state = !state ? 'loading' : state.waiting ? 'waiting' : state.fromCache ? 'offline' : 'synced';
-    if (bad) err.textContent = reason(bad); else if (state?.damaged) err.textContent = L(state.damaged + ' entries could not be read.', state.damaged + ' înregistrări nu au putut fi citite.');
-    return [card(el('h1', { textContent: L('Sync trial', 'Test de sincronizare') }),
-      el('p', { className: 'soft', textContent: L('Use made-up entries only. Your real data comes later.', 'Folosește doar date inventate. Datele tale reale vin mai târziu.') }), add, status, err, list),
-      card(el('p', { className: 'soft', textContent: user.email }), el('div', { className: 'row' },
-        btn(L('Lock this device', 'Blochează dispozitivul'), async () => { stop?.(); stop = null; await clearKeys(); start(user); }), btn(L('Sign out', 'Ieși din cont'), signOutAll)))];
-  });
-  stop = store.subscribe(s => { state = s; draw(); if (document.activeElement === document.body && matchMedia('(pointer:fine)').matches) input.focus(); });
+// opens the full app in place of these screens. Locking or signing out reloads the page, so nothing readable stays in it
+async function mainScreen(user, keys) {
+  await navigator.storage?.persist?.().catch(() => {});
+  $('lock').remove(); document.body.append($('ledger').content);
+  $('lockCss').media = 'not all'; $('ledgerCss').media = 'all';
+  opened = user.uid;
+  const { openLedger } = await import('./ledger.js');
+  openLedger({ email: user.email, openStore: on => openStore(db, user.uid, keys, on),
+    lock: async () => { await clearKeys(); location.reload(); }, signOut: signOutAll });
 }
 async function start(user) {
+  if (opened) { if (user?.uid !== opened) location.reload(); return; }
   if (!user) return signInScreen(signInScreen.message);
   screen(() => [card(el('p', { className: 'soft', textContent: L('Opening…', 'Se deschide…') }))]);
   try {
@@ -147,8 +134,18 @@ async function start(user) {
 }
 
 paint();
-navigator.serviceWorker?.register('sw.js').catch(console.error);
-navigator.storage?.persist?.().catch(() => {});
+// a new version or a new day reloads the page, but never while something is being typed
+{
+  const sw = navigator.serviceWorker, day = new Date().toDateString(); let fresh = !!sw?.controller, stale = false;
+  const free = () => opened && !$('q')?.value && !$('restoreText')?.value && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && $('ask')?.hidden;
+  sw?.register('sw.js').catch(console.error);
+  sw?.addEventListener('controllerchange', () => { if (fresh) { stale = true; if (performance.now() < 15000 && free()) location.reload(); } fresh = true; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if ((stale || day !== new Date().toDateString()) && free()) return location.reload();
+    sw?.getRegistration().then(r => r?.update()).catch(() => {});
+  });
+}
 try { await finishSignIn(auth); }
 catch (e) { signInScreen.message = () => L('Sign-in did not finish. Please try again.', 'Intrarea în cont nu s-a terminat. Încearcă din nou.') + ' (' + (e.code || e.message) + ')'; }
 F.onAuthStateChanged(auth, start);

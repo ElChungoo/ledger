@@ -75,15 +75,15 @@ export async function nameOf(keys, id) {
   const m = new Uint8Array(await S.sign('HMAC', keys.mac, te.encode(id)));
   return b64(m.slice(0, 20)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-export async function seal(keys, id, data) {
-  const name = await nameOf(keys, id), n = rand(12);
+// one entry becomes one string; box and name are bound into it, so it can't be moved elsewhere unnoticed
+export async function seal(keys, box, name, id, data) {
+  const n = rand(12);
   let text = JSON.stringify({ id, data });
   text += ' '.repeat((256 - te.encode(text).length % 256) % 256); // hides the exact length
-  const c = await S.encrypt({ name: 'AES-GCM', iv: n, additionalData: te.encode(keys.vaultId + name) }, keys.enc, te.encode(text));
-  return { name, record: { v: 1, n: b64(n), c: b64(new Uint8Array(c)) } };
+  const c = await S.encrypt({ name: 'AES-GCM', iv: n, additionalData: te.encode([keys.vaultId, box, name].join('/')) }, keys.enc, te.encode(text));
+  return b64(n) + b64(new Uint8Array(c));
 }
-export async function open(keys, name, record) {
-  if (record.v !== 1) throw new Error('unknown version');
-  const p = await S.decrypt({ name: 'AES-GCM', iv: unb64(record.n), additionalData: te.encode(keys.vaultId + name) }, keys.enc, unb64(record.c));
+export async function open(keys, box, name, sealed) {
+  const p = await S.decrypt({ name: 'AES-GCM', iv: unb64(sealed.slice(0, 16)), additionalData: te.encode([keys.vaultId, box, name].join('/')) }, keys.enc, unb64(sealed.slice(16)));
   return JSON.parse(td.decode(p)); // {id, data}
 }

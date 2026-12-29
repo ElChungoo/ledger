@@ -8,7 +8,7 @@ const env = await initializeTestEnvironment({ projectId: 'demo-rules', firestore
   rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8').replace('OWNER_EMAIL', ME) } });
 after(() => env.cleanup());
 const as = (uid, t = {}) => env.authenticatedContext(uid, { email: ME, email_verified: true, firebase: google, ...t }).firestore();
-const w = { s: 'x', i: 600000, n: 'x', c: 'x' }, lock = { v: 1, id: 'one', pass: w, rec: w }, sealed = { v: 1, n: 'A'.repeat(16), c: 'zzz' };
+const w = { s: 'x', i: 600000, n: 'x', c: 'x' }, lock = { v: 1, id: 'one', pass: w, rec: w }, sealed = { v: 2, e: { eabc: 'zzz' } };
 const me = as('me');
 await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'vault/me'), lock); await setDoc(doc(c.firestore(), 'vault/me/e/r'), sealed); });
 test('owner can use it', async () => {
@@ -24,9 +24,14 @@ for (const [name, db] of Object.entries(strangers)) test(name + ' is refused', a
   await assertFails(setDoc(doc(db, 'vault/me/e/r'), sealed)); await assertFails(deleteDoc(doc(db, 'vault/me/e/r'))); await assertFails(setDoc(doc(db, 'vault/me'), lock));
   await assertFails(getDocs(collectionGroup(db, 'e')));
 });
+test('adding to a box keeps what is in it', async () => {
+  await assertSucceeds(setDoc(doc(me, 'vault/me/e/r'), { v: 2, e: { two: 'yyy' } }, { merge: true }));
+  const e = (await getDoc(doc(me, 'vault/me/e/r'))).data().e; if (e.eabc !== 'zzz' || e.two !== 'yyy') throw new Error('lost');
+});
 test('stranger can not start a Ledger of their own', () => assertFails(setDoc(doc(strangers['another Google account'], 'vault/you'), lock)));
 test('readable data is refused', async () => {
   await assertFails(setDoc(doc(me, 'vault/me/e/x'), { name: 'rent', amt: 500 })); await assertFails(setDoc(doc(me, 'vault/me/e/x'), { ...sealed, note: 'rent' }));
+  await assertFails(setDoc(doc(me, 'vault/me/e/r'), { note: 'rent' }, { merge: true })); await assertFails(setDoc(doc(me, 'vault/me/e/x'), { v: 2, e: 'rent' }));
 });
 test('the lock can not be swapped or deleted', async () => {
   await assertFails(setDoc(doc(me, 'vault/me'), { ...lock, id: 'two' })); await assertFails(deleteDoc(doc(me, 'vault/me')));
