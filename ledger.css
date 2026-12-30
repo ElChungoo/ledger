@@ -95,7 +95,13 @@ input[type=checkbox],input[type=range]{accent-color:var(--acc)}input[type=checkb
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .two div{background:var(--card);border-radius:18px;padding:12px}.two b{display:block;font-weight:600;font-size:19px;overflow-wrap:anywhere}
 .ent .mid{border:0;background:none;text-align:left;padding:0;border-radius:8px;font-size:15px;min-width:0;overflow-wrap:anywhere}
-.ent .edit{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.ent .edit select{flex:1 1 120px;font-size:13px;padding:6px 10px}
+.ent .edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ent .edit label{font-size:12px;color:var(--soft);min-width:0}.ent .edit .wide{grid-column:1/-1}
+.ent .edit input,.ent .edit select{display:block;width:100%;margin-top:2px;padding:8px 10px;min-height:40px}
+.ent .edit button.go{grid-column:1/-1;min-height:42px;font-size:14px;background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.lim{width:100%;border:0;border-radius:12px;background:none;padding:2px 0;text-align:left;font-size:14px;min-height:40px}
+button.lim .bar{display:block}button.lim[aria-expanded=true]{font-weight:600}
+.limlist{margin:0 0 14px}
 input:disabled{opacity:.6}
 #subsCard details .add{margin-top:8px}
 .it.sub .acc{flex:1 1 0;min-width:0}

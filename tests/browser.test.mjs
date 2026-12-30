@@ -184,6 +184,34 @@ test('Google Calendar: asks to read only, shows events, keeps them offline, seal
   await p.click('#gear'); await p.click('#segCal [data-v=off]'); assert.equal(await kept(), null); assert.equal(await p.evaluate(() => sessionStorage.length), 0); await status(p, 'synced');
   assert.deepEqual(d.log.filter(x => !/40[134]|ERR_INTERNET|Failed to load|offline|cleardot\.gif/i.test(x)), []); await d.ctx.close();
 });
+test('an entry can be corrected, and a monthly limit opens to the entries it adds up', async () => {
+  const p = pc.page; await p.click('[data-t=money]'); await say(p, '45 home lamp typo');
+  const row = t => p.locator('#ents .ent', { hasText: t });
+  await row('lamp typo').locator('.mid').click();
+  await p.fill('#ents input[name=note]', 'desk lamp'); await p.fill('#ents input[name=amt]', 'abc'); await p.click('#ents .edit button.go');
+  await p.waitForSelector('#note >> text=Check the amount');
+  await p.fill('#ents input[name=amt]', '54,5'); await p.keyboard.press('Enter');
+  await row('desk lamp').waitFor(); assert.match(await row('desk lamp').locator('b').textContent(), /54\.5/); await status(p, 'synced');
+  const home = p.locator('#limits button[data-cat=home]');
+  await home.click(); assert.equal(await home.getAttribute('aria-expanded'), 'true');
+  const sum = async () => (await p.locator('#limits .limlist .ent b').allTextContents()).reduce((t, x) => t + Number(x.replace('−', '-').replace(/[^0-9.-]/g, '')), 0);
+  const shown = async () => Number((await home.textContent()).split('/')[0].replace(/[^0-9.]/g, ''));
+  assert.ok(Math.abs(await sum() - await shown()) < 1);
+  // edited from under the limit, and moved to last month
+  const inLim = p.locator('#limits .limlist .ent', { hasText: 'desk lamp' }), before = await shown();
+  await inLim.locator('.mid').click();
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth() - 1, 15), key = last.getFullYear() + '-' + String(last.getMonth() + 1).padStart(2, '0');
+  await p.fill('#limits input[name=date]', key + '-15'); await p.click('#limits .edit button.go');
+  await p.waitForSelector('#note >> text=moved to'); assert.equal(await inLim.count(), 0); assert.ok(Math.abs(before - await shown() - 54.5) < 1);
+  await status(p, 'synced'); await p.reload(); await p.waitForSelector('#ents .ent', { state: 'attached' });
+  await p.click('[data-t=money]'); await p.selectOption('#month', key); assert.equal(await row('desk lamp').count(), 1);
+  await p.selectOption('#month', { index: 0 }); assert.equal(await row('desk lamp').count(), 0);
+  // the other device sees one copy, in the right month; then the layout on a phone
+  const q = phone.page; await q.click('[data-t=money]'); await q.selectOption('#month', key); await q.locator('#ents .ent', { hasText: 'desk lamp' }).waitFor({ timeout: 15000 });
+  await q.locator('#limits button[data-cat=home]').click(); await q.locator('#limits .limlist .ent', { hasText: 'desk lamp' }).locator('.mid').click();
+  assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (process.env.SHOT) await q.locator('#limits').screenshot({ path: process.env.SHOT });
+});
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
   b.money[m].push({ id: 'zz1', cat: evil, amt: 900, inc: false, note: evil, day: 1 }, { id: 'zz2', cat: '<img/src=x/onerror=window.hacked=1>', amt: 5, inc: true, note: '', day: 1 });
