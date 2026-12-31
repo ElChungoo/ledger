@@ -4,7 +4,7 @@ export const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + p
 export function fakeBackup(now = new Date()) {
   const day = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), K = n => dkey(day(n));
   let c = 0; const id = n => (day(n).getTime() + 36e6 + 997 * c++).toString(36), uid = n => id(n) + 'ab' + pad(c % 100);
-  const money = {}, studyHours = {}, habitLog = {}, waterLog = {}, items = {};
+  const money = {}, studyHours = {}, habitLog = {}, waterLog = {}, moodLog = {}, items = {};
   const add = (o, n, e) => (o[K(n).slice(0, 7)] ??= []).push({ ...e, day: day(n).getDate() });
   const bank = 'a-' + uid(-70), cash = 'a-' + uid(-70), eur = 'a-' + uid(-70);
   items[bank] = { name: 'Fakebank', kind: 'bank', cur: 'RON', start: 3000, save: false, main: true };
@@ -16,7 +16,7 @@ export function fakeBackup(now = new Date()) {
     add(money, n, { id: id(n), cat: cats[-n % 8], amt: 12.5 + (-n % 7) * 9, inc: false, note: n % 5 ? 'pretend ' + -n : 'ceai & pâine „x”', ...(n % 3 ? { acc: bank } : {}) });
     if (n % 9 === 0) add(money, n, { id: id(n), cat: 'fun', amt: 80, inc: false, note: 'cinema', acc: cash, cur: 'MDL' });
     if (n % 2 === 0) add(studyHours, n, { id: uid(n), skill: n % 4 ? 'python' : 'modelling', hrs: 1.25 });
-    const m = K(n).slice(0, 7), d = day(n).getDate(); (habitLog[m] ??= { })[d] = ['h1', 'h2', 'h3'].filter((_, i) => (n + i) % 3); (waterLog[m] ??= {})[d] = (-n % 9) | 0;
+    const m = K(n).slice(0, 7), d = day(n).getDate(); (habitLog[m] ??= { })[d] = ['h1', 'h2', 'h3'].filter((_, i) => (n + i) % 3); (waterLog[m] ??= {})[d] = (-n % 9) | 0; if (n % 4) (moodLog[m] ??= {})[d] = { s: -n % 5 + 1, ...(n % 3 ? {} : { n: 'made up day ' + -n }) };
   }
   const goal = 'g-' + uid(-40), debt = 'd-' + uid(-12), pipe = 'p-' + uid(-20);
   items[goal] = { name: 'Finish a pretend course', due: K(40), pct: 35 };
@@ -33,5 +33,5 @@ export function fakeBackup(now = new Date()) {
   items['x-' + uid(-8)] = { date: K(-8), from: bank, to: eur, amt: 500, amt2: 100 };
   items['s-' + uid(-35)] = { name: 'Tram pass', amt: 80, cur: 'RON', day: 3, cat: 'transport', acc: bank, back: 90, from: 'Fake school', added: K(-35) };
   return { exported: now.toISOString(), config: { habits: [{ id: 'h1', name: 'Read for 20 minutes', goal }, { id: 'h2', name: 'Exercise', auto: 'workout' }, { id: 'h3', name: 'Plan tomorrow' }], skills: [{ id: 'python', name: 'Python', target: 4 }, { id: 'modelling', name: 'Modelling', target: 3 }] },
-    settings: { limits: { food: 1500, transport: 400, home: 2000, bills: 500, health: 200, learning: 300, fun: 500, other: 400 }, sav: null, inc: 6500, spd: 3000, glasses: 8, theme: 'light', lang: 'en', rates: { EUR: 5 } }, items, money, studyHours, habitLog, waterLog };
+    settings: { limits: { food: 1500, transport: 400, home: 2000, bills: 500, health: 200, learning: 300, fun: 500, other: 400 }, sav: null, inc: 6500, spd: 3000, glasses: 8, theme: 'light', lang: 'en', rates: { EUR: 5 } }, items, money, studyHours, habitLog, waterLog, moodLog };
 }
