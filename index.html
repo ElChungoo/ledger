@@ -159,8 +159,10 @@
 </section>
 
 <section id="work" hidden>
-  <div class="card"><h2 data-icon="work">Pipeline</h2><svg id="funnel" viewBox="0 0 640 170" role="img"></svg>
-    <form class="row add" data-add="pipe"><input id="pname" placeholder="Project or opportunity" aria-label="Project or opportunity" maxlength="80" required><input id="pnext" placeholder="Next step" aria-label="Next step" maxlength="100"><input id="pdue" type="date" aria-label="Due date"><button>Add</button></form>
+  <div class="card"><h2 data-icon="work">Projects</h2>
+    <form class="add col" data-add="pipe"><input id="pname" placeholder="New project" aria-label="New project" maxlength="80" required autocomplete="off">
+      <label class="soft" for="pdue">Deadline (optional)</label><input id="pdue" type="date"><button>Add project</button></form>
+    <div class="soft t8">Quick bar: type the project’s name, a colon, then the task.</div>
     <div class="soft">Leave out confidential client or employer details.</div></div>
   <div id="pipes"></div>
   <div class="card" id="doneProjects" hidden><h2 data-icon="work">Finished projects</h2><div id="projList"></div></div>
