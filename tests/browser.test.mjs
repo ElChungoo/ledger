@@ -304,3 +304,32 @@ test('another Google account sees nothing', async () => {
 test('a sign-in answer this device did not ask for is refused', async () => {
   const d = await device(OWNER, { badNonce: 'forged' }); await d.signIn(); await d.page.waitForSelector('text=Sign-in did not finish'); await d.ctx.close();
 });
+test('how was today: one tap and a line, a missed day filled in from the year grid, and it reaches the other device', async () => {
+  const p = pc.page, q = phone.page, day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); }, today = day(0), old = day(-1);
+  await q.tap('nav [data-t=home]'); await q.click('#toNow').catch(() => {});
+  const shades = q.locator('#moodRow .shades button'), note = q.locator('#moodRow input');
+  // whatever the backup brought for today is cleared first
+  const on = q.locator('#moodRow .shades [aria-pressed=true]'); if (await note.isVisible()) { await note.fill(''); await note.blur(); } if (await on.count()) await on.tap(); assert.equal(await note.isHidden(), true);
+  await shades.nth(3).tap(); assert.equal(await shades.nth(3).getAttribute('aria-pressed'), 'true');
+  await note.fill('long walk'); await shades.nth(4).tap(); // tapping a shade while the line is being typed keeps both
+  assert.equal(await shades.nth(4).getAttribute('aria-pressed'), 'true'); assert.equal(await note.inputValue(), 'long walk'); await status(q, 'synced');
+  assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (process.env.SHOT) { await q.locator('#habitCard').screenshot({ path: '/tmp/mood-today.png' }); }
+  await p.click('nav [data-t=review]'); await p.selectOption('#jyear', today.slice(0, 4));
+  const cell = k => p.locator(`#px [data-px="${k}"]`), sheet = p.locator('#pxSheet');
+  await p.waitForFunction(k => document.querySelector(`#px [data-px="${k}"]`)?.title.endsWith('Great, long walk'), today, { timeout: 15000 });
+  assert.ok((await cell(today).boundingBox()).width < 80); assert.equal(await p.locator('#px button').count(), new Date(+today.slice(0, 4), 1, 29).getDate() === 29 ? 366 : 365);
+  if (old.slice(0, 4) === today.slice(0, 4)) {
+    await cell(old).click(); await sheet.waitFor(); const s = sheet.locator('.shades button');
+    if (await sheet.locator('.shades [aria-pressed=true]').count()) await sheet.locator('.shades [aria-pressed=true]').click();
+    await s.nth(0).click(); await sheet.locator('input').fill('filled later'); await sheet.locator('input').press('Enter');
+    assert.match(await cell(old).getAttribute('title'), /Rough, filled later/); assert.match(await sheet.textContent(), /Habits|Spent|Tasks done/);
+    if (process.env.SHOT) await p.screenshot({ path: '/tmp/px-pc.png' });
+    await sheet.locator('text=Open day').click(); assert.equal(await sheet.isHidden(), true); assert.equal(await p.locator('#moodRow input').inputValue(), 'filled later'); assert.match(await p.textContent('#moodQ'), /How was \w/); await p.click('#toNow'); assert.equal(await p.locator('#moodRow input').inputValue(), 'long walk');
+  }
+  await status(p, 'synced'); await p.reload(); await status(p, 'synced'); await p.click('nav [data-t=home]'); assert.equal(await p.locator('#moodRow input').inputValue(), 'long walk');
+  await q.tap('nav [data-t=review]'); await q.locator(`#px [data-px="${today}"]`).tap(); await q.locator('#pxSheet').waitFor();
+  if (process.env.SHOT) { await q.screenshot({ path: '/tmp/px-phone.png' }); await q.locator('#pxSheet >> text=Close').tap(); await q.locator('#pxCard').screenshot({ path: '/tmp/px-card.png' }); await q.evaluate(() => { document.documentElement.dataset.mode = 'dark'; }); await q.locator('#pxCard').screenshot({ path: '/tmp/px-dark.png' }); await q.evaluate(() => { document.documentElement.dataset.mode = 'light'; }); }
+  else await q.locator('#pxSheet >> text=Close').tap();
+  assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390); await q.tap('nav [data-t=home]');
+});

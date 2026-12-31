@@ -1,14 +1,15 @@
 // Splits what the app saves into small parts and puts them back together. Each part is encrypted and saved
 // on its own, so an edit on the phone and another on the PC both survive, even when both were offline.
 // Parts are grouped into boxes (one database document each, mostly one a month) to keep daily reads few.
-const LIST = /^[mh]-\d{4}-\d{2}$/, DAYS = /^(hl|wa)-\d{4}-\d{2}$/, ITEM = /^[tpgjwbadxs]-/;
+const LIST = /^[mh]-\d{4}-\d{2}$/, DAYS = /^(hl|wa|mo)-\d{4}-\d{2}$/, ITEM = /^[tpgjwbadxs]-/;
 const monthOf = id => { // item ids start with the time they were made
   const m = /^.-(?:.-)?([0-9a-z]{8})/.exec(id), t = m ? parseInt(m[1], 36) : 0;
   return t > 1.5e12 && t < 2.8e12 ? new Date(t).toISOString().slice(0, 7) : 'other';
 };
-// config, settings -> one part per setting; money and hours -> one per entry; habits -> one per tick; water -> one per day
+// config, settings -> one part per setting; money and hours -> one per entry; habits -> one per tick; water and how a day was -> one per day
 export function boxOf(part) {
   const id = part.split('/')[0];
+  if (id.startsWith('mo-')) return 'hl-' + id.slice(3); // how each day was travels in the habits box: no extra reads
   return ITEM.test(id) ? 'i-' + monthOf(id) : id === 'config' || id === 'settings' ? 'setup' : id;
 }
 export function split(id, data) {

@@ -4,6 +4,7 @@ const b = fakeBackup(new Date(2026, 11, 29, 12));
 const docs = { config: b.config, settings: b.settings, ...b.items };
 for (const [k, v] of Object.entries(b.money)) docs['m-' + k] = { items: v }; for (const [k, v] of Object.entries(b.studyHours)) docs['h-' + k] = { items: v };
 for (const [k, v] of Object.entries(b.habitLog)) docs['hl-' + k] = { days: Object.fromEntries(Object.entries(v).filter(([, l]) => l.length)) }; for (const [k, v] of Object.entries(b.waterLog)) docs['wa-' + k] = { days: v };
+for (const [k, v] of Object.entries(b.moodLog)) docs['mo-' + k] = { days: v };
 const all = d => new Map(Object.entries(d).flatMap(([id, x]) => [...split(id, x)]));
 test('everything survives being split up and put back', () => assert.deepEqual(join(all(docs)), docs));
 test('two entries with the same id are both kept', () => assert.equal(join(split('m-2026-12', { items: [{ id: 'a', amt: 1 }, { id: 'a', amt: 2 }, { amt: 3 }] }))['m-2026-12'].items.length, 3));

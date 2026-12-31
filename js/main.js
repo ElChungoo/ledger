@@ -139,7 +139,7 @@ paint();
 // a new version or a new day reloads the page, but never while something is being typed
 {
   const sw = navigator.serviceWorker, day = new Date().toDateString(); let fresh = !!sw?.controller, stale = false;
-  const free = () => opened && !$('q')?.value && !$('restoreText')?.value && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && $('ask')?.hidden && $('slotSheet')?.hidden;
+  const free = () => opened && !$('q')?.value && !$('restoreText')?.value && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && $('ask')?.hidden && $('slotSheet')?.hidden && $('pxSheet')?.hidden;
   sw?.register('sw.js').catch(console.error);
   sw?.addEventListener('controllerchange', () => { if (fresh) { stale = true; if (performance.now() < 15000 && free()) location.reload(); } fresh = true; });
   document.addEventListener('visibilitychange', () => {
