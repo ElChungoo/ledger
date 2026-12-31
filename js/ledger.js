@@ -4,7 +4,7 @@ let lang='en',theme=null;
 try{lang=(localStorage.getItem('lang')||navigator.language).startsWith('ro')?'ro':'en';theme=localStorage.getItem('mode')}catch(e){}
 const L=(en,ro)=>lang==='ro'?ro:en;
 const loc=()=>lang==='ro'?'ro-RO':'en-GB';
-const RO={"Tap a category to see its entries.":"Apasă pe o categorie ca să vezi înregistrările.","Remove Ledger’s access at Google":"Retrage accesul Ledger din Google","Plan a time":"Planifică o oră","Bring in a backup":"Adu o copie de rezervă","Paste the text from Copy full backup. It replaces everything in this Ledger, on all your devices.":"Lipește textul din Copiază toate datele. Înlocuiește tot ce e în acest Ledger, pe toate dispozitivele tale.","Backup text":"Textul copiei","Replace with this backup":"Înlocuiește cu această copie","This device":"Acest dispozitiv","Lock it if someone else uses this device. Your passphrase opens it again.":"Blochează-l dacă îl folosește și altcineva. Fraza secretă îl deschide din nou.","Lock this device":"Blochează dispozitivul","Sign out":"Ieși din cont","Monthly income: 100 less":"Venit lunar: minus 100","Monthly income: 100 more":"Venit lunar: plus 100","Monthly spending: 100 less":"Cheltuieli lunare: minus 100","Monthly spending: 100 more":"Cheltuieli lunare: plus 100","Subscriptions":"Abonamente","Coming back to you":"Bani care se întorc","+ Add a subscription":"+ Adaugă un abonament","Name, such as Bus pass":"Nume, de exemplu Abonament autobuz","Subscription name":"Numele abonamentului","Price a month":"Preț pe lună","Billing day, 1 to 31":"Ziua plății, 1-31","Billing day":"Ziua plății","Category":"Categorie","Money back %":"Bani înapoi %","Money back, percent":"Bani înapoi, procent","Who sends it back":"Cine îți dă înapoi","Add subscription":"Adaugă abonament","Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.":"Arată evenimentele din calendarele tale la Ziua ta. Aplicația doar citește calendarul. Ca să adaugi o sarcină acolo, apasă pe ea și alege Adaugă în Google Calendar.","Show events":"Arată evenimentele","Off":"Oprit","Timed tasks and events":"Sarcini cu oră și evenimente","Learn":"Învăț","This is savings":"Sunt economii","Accounts":"Conturi","Debts":"Datorii","Your money":"Banii tăi","Add where your money sits. Entries you type from then on move the balance.":"Adaugă unde îți sunt banii. Ce notezi de acum înainte schimbă soldul.","Start with cash in RON, MDL and EUR":"Începe cu cash în RON, MDL și EUR","Add an account":"Adaugă un cont","Name, such as Revolut":"Nume, de exemplu Revolut","Account name":"Numele contului","Bank account":"Cont bancar","Cash":"Numerar","Currency":"Moneda","What is in it now":"Cât este în el acum","Balance now":"Sold acum","Add account":"Adaugă cont","Move or exchange":"Mută sau schimbă","From":"Din","To":"În","Amount":"Suma","Amount received":"Suma primită","Move money":"Mută banii","Faster: type 500 > cash or 500 ron > 100 eur in the bar below.":"Mai rapid: scrie 500 > cash sau 500 ron > 100 eur în bara de jos.","Recent moves":"Mutări recente","I owe":"Datorez","Owed to me":"Mi se datorează","Add a debt":"Adaugă o datorie","Who owes":"Cine datorează","Person":"Persoana","Account":"Cont","Due date (optional)":"Termen (opțional)","Note (optional)":"Notă (opțional)","Save debt":"Salvează datoria","Settled":"Achitate","Now":"Acum","Next":"Urmează","Done":"Gata","Your book":"Cartea ta","Your subject":"Subiectul tău","Add to your list":"Adaugă în listă","Title or topic":"Titlu sau subiect","Why do you want it? (one line, optional)":"De ce o vrei? (un rând, opțional)","Why":"De ce","Goal it serves":"Obiectivul pe care îl ajută","Add to Next":"Adaugă la Urmează","To learn":"De învățat","Finished":"Terminate","Dropped":"Abandonate","Your year":"Anul tău","Finished projects":"Proiecte terminate","Journey":"Parcurs","Show":"Arată","All":"Tot","Books":"Cărți","Projects":"Proiecte","Skills":"Abilități","Year":"An","+ Add to your journey":"+ Adaugă în parcurs","Type":"Tip","Book":"Carte","Project":"Proiect","Skill":"Abilitate","Title or name":"Titlu sau nume","Finished on":"Terminat pe","I'm still reading it":"Încă o citesc","One thing you took from it (optional)":"Un lucru cu care ai rămas (opțional)","Takeaway":"Ce ai reținut","Save":"Salvează","Reading now":"Citești acum","Ready to add":"Gata de adăugat","Your bookshelf":"Biblioteca ta","Timeline":"Cronologie","Today":"Azi","Settings":"Setări","Appearance":"Aspect","Language":"Limbă","Theme":"Temă","Auto":"Automat","Light":"Luminos","Dark":"Întunecat","Streaks, last 28 days":"Serii, ultimele 28 de zile","Edit habits":"Editează obiceiurile","Edit skills":"Editează abilitățile","Change limits":"Schimbă limitele","Skills and weekly hours":"Abilități și ore pe săptămână","Your data":"Datele tale","Copy it to keep a backup or open it in a spreadsheet.":"Copiază-le ca rezervă sau ca să le deschizi într-un tabel.","Copy money as CSV":"Copiază banii ca CSV","Copy full backup":"Copiază toate datele","Money":"Bani","Work":"Muncă","Growth":"Progres","Review":"Bilanț","Loading your entries…":"Se încarcă datele…","Pick a day":"Alege o zi","Previous week":"Săptămâna anterioară","Next week":"Săptămâna următoare","Spending and study":"Cheltuieli și studiu","Past 8 weeks":"Ultimele 8 săptămâni","Tap a week to see its days.":"Apasă pe o săptămână ca să-i vezi zilele.","45 food, 2h python, 14:00 gym":"45 mâncare, 2h python, 14:00 sală","Quick entry: money, study hours or a task":"Adăugare rapidă: bani, ore de studiu sau o sarcină","Add":"Adaugă","Your week":"Săptămâna ta","Habits":"Obiceiuri","Manage habits and streaks":"Gestionează obiceiurile și seriile","New habit":"Obicei nou","Goal this habit serves":"Obiectivul acestui obicei","Add habit":"Adaugă obicei","Your day":"Ziua ta","Timed tasks":"Sarcini cu oră","Tasks":"Sarcini","Decisions to check":"Decizii de verificat","Month":"Luna","Income":"Venituri","Spent":"Cheltuit","Left":"Rămas","Where the month's money went":"Unde s-au dus banii luna asta","Monthly limits (RON)":"Limite lunare (RON)","How long would your savings last?":"Cât ți-ar ajunge economiile?","Savings now":"Economii acum","Monthly income":"Venit lunar","Monthly spending":"Cheltuieli lunare","Entries this month":"Înregistrări luna asta","Pipeline":"Oportunități","Project or opportunity":"Proiect sau oportunitate","Next step":"Pasul următor","Due date":"Termen","Leave out confidential client or employer details.":"Nu trece detalii confidențiale despre clienți sau angajator.","Hours this week, planned and actual":"Ore săptămâna asta, planificate și lucrate","New skill":"Abilitate nouă","Hours a week":"Ore pe săptămână","Target hours a week":"Ore-țintă pe săptămână","Add skill":"Adaugă abilitate","Study hours, last 8 weeks":"Ore de studiu, ultimele 8 săptămâni","Goals":"Obiective","A goal, such as finish an LBO model":"Un obiectiv, de exemplu un model LBO terminat","New goal":"Obiectiv nou","Goal date":"Data obiectivului","Add goal":"Adaugă obiectiv","What each habit is for":"La ce servește fiecare obicei","Your week on one line":"Săptămâna ta pe o linie","Each point is how far you are this week, from 0 to 100%.":"Fiecare punct arată unde ești săptămâna asta, de la 0 la 100%.","Last week's decisions":"Deciziile de săptămâna trecută","Three decisions for next week":"Trei decizii pentru săptămâna viitoare","Decision journal":"Jurnal de decizii","What did you decide?":"Ce ai decis?","Decision":"Decizie","Why, and what do you expect to happen?":"De ce și ce te aștepți să se întâmple?","Reason and expectation":"Motiv și așteptare","Check it on":"Verifică pe","How sure are you?":"Cât de sigur ești?","Save decision":"Salvează decizia","How good is your judgement?":"Cât de bună e judecata ta?"};
+const RO={"Projects":"Proiecte","New project":"Proiect nou","Deadline (optional)":"Termen (opțional)","Add project":"Adaugă proiectul","Quick bar: type the project’s name, a colon, then the task.":"În bara rapidă: numele proiectului, două puncte, apoi sarcina.","Tap a category to see its entries.":"Apasă pe o categorie ca să vezi înregistrările.","Remove Ledger’s access at Google":"Retrage accesul Ledger din Google","Plan a time":"Planifică o oră","Bring in a backup":"Adu o copie de rezervă","Paste the text from Copy full backup. It replaces everything in this Ledger, on all your devices.":"Lipește textul din Copiază toate datele. Înlocuiește tot ce e în acest Ledger, pe toate dispozitivele tale.","Backup text":"Textul copiei","Replace with this backup":"Înlocuiește cu această copie","This device":"Acest dispozitiv","Lock it if someone else uses this device. Your passphrase opens it again.":"Blochează-l dacă îl folosește și altcineva. Fraza secretă îl deschide din nou.","Lock this device":"Blochează dispozitivul","Sign out":"Ieși din cont","Monthly income: 100 less":"Venit lunar: minus 100","Monthly income: 100 more":"Venit lunar: plus 100","Monthly spending: 100 less":"Cheltuieli lunare: minus 100","Monthly spending: 100 more":"Cheltuieli lunare: plus 100","Subscriptions":"Abonamente","Coming back to you":"Bani care se întorc","+ Add a subscription":"+ Adaugă un abonament","Name, such as Bus pass":"Nume, de exemplu Abonament autobuz","Subscription name":"Numele abonamentului","Price a month":"Preț pe lună","Billing day, 1 to 31":"Ziua plății, 1-31","Billing day":"Ziua plății","Category":"Categorie","Money back %":"Bani înapoi %","Money back, percent":"Bani înapoi, procent","Who sends it back":"Cine îți dă înapoi","Add subscription":"Adaugă abonament","Shows events from your calendars in Your day. Ledger only reads your calendar. To add a task there, tap it and choose Add to Google Calendar.":"Arată evenimentele din calendarele tale la Ziua ta. Aplicația doar citește calendarul. Ca să adaugi o sarcină acolo, apasă pe ea și alege Adaugă în Google Calendar.","Show events":"Arată evenimentele","Off":"Oprit","Timed tasks and events":"Sarcini cu oră și evenimente","Learn":"Învăț","This is savings":"Sunt economii","Accounts":"Conturi","Debts":"Datorii","Your money":"Banii tăi","Add where your money sits. Entries you type from then on move the balance.":"Adaugă unde îți sunt banii. Ce notezi de acum înainte schimbă soldul.","Start with cash in RON, MDL and EUR":"Începe cu cash în RON, MDL și EUR","Add an account":"Adaugă un cont","Name, such as Revolut":"Nume, de exemplu Revolut","Account name":"Numele contului","Bank account":"Cont bancar","Cash":"Numerar","Currency":"Moneda","What is in it now":"Cât este în el acum","Balance now":"Sold acum","Add account":"Adaugă cont","Move or exchange":"Mută sau schimbă","From":"Din","To":"În","Amount":"Suma","Amount received":"Suma primită","Move money":"Mută banii","Faster: type 500 > cash or 500 ron > 100 eur in the bar below.":"Mai rapid: scrie 500 > cash sau 500 ron > 100 eur în bara de jos.","Recent moves":"Mutări recente","I owe":"Datorez","Owed to me":"Mi se datorează","Add a debt":"Adaugă o datorie","Who owes":"Cine datorează","Person":"Persoana","Account":"Cont","Due date (optional)":"Termen (opțional)","Note (optional)":"Notă (opțional)","Save debt":"Salvează datoria","Settled":"Achitate","Now":"Acum","Next":"Urmează","Done":"Gata","Your book":"Cartea ta","Your subject":"Subiectul tău","Add to your list":"Adaugă în listă","Title or topic":"Titlu sau subiect","Why do you want it? (one line, optional)":"De ce o vrei? (un rând, opțional)","Why":"De ce","Goal it serves":"Obiectivul pe care îl ajută","Add to Next":"Adaugă la Urmează","To learn":"De învățat","Finished":"Terminate","Dropped":"Abandonate","Your year":"Anul tău","Finished projects":"Proiecte terminate","Journey":"Parcurs","Show":"Arată","All":"Tot","Books":"Cărți","Projects":"Proiecte","Skills":"Abilități","Year":"An","+ Add to your journey":"+ Adaugă în parcurs","Type":"Tip","Book":"Carte","Project":"Proiect","Skill":"Abilitate","Title or name":"Titlu sau nume","Finished on":"Terminat pe","I'm still reading it":"Încă o citesc","One thing you took from it (optional)":"Un lucru cu care ai rămas (opțional)","Takeaway":"Ce ai reținut","Save":"Salvează","Reading now":"Citești acum","Ready to add":"Gata de adăugat","Your bookshelf":"Biblioteca ta","Timeline":"Cronologie","Today":"Azi","Settings":"Setări","Appearance":"Aspect","Language":"Limbă","Theme":"Temă","Auto":"Automat","Light":"Luminos","Dark":"Întunecat","Streaks, last 28 days":"Serii, ultimele 28 de zile","Edit habits":"Editează obiceiurile","Edit skills":"Editează abilitățile","Change limits":"Schimbă limitele","Skills and weekly hours":"Abilități și ore pe săptămână","Your data":"Datele tale","Copy it to keep a backup or open it in a spreadsheet.":"Copiază-le ca rezervă sau ca să le deschizi într-un tabel.","Copy money as CSV":"Copiază banii ca CSV","Copy full backup":"Copiază toate datele","Money":"Bani","Work":"Muncă","Growth":"Progres","Review":"Bilanț","Loading your entries…":"Se încarcă datele…","Pick a day":"Alege o zi","Previous week":"Săptămâna anterioară","Next week":"Săptămâna următoare","Spending and study":"Cheltuieli și studiu","Past 8 weeks":"Ultimele 8 săptămâni","Tap a week to see its days.":"Apasă pe o săptămână ca să-i vezi zilele.","45 food, 2h python, 14:00 gym":"45 mâncare, 2h python, 14:00 sală","Quick entry: money, study hours or a task":"Adăugare rapidă: bani, ore de studiu sau o sarcină","Add":"Adaugă","Your week":"Săptămâna ta","Habits":"Obiceiuri","Manage habits and streaks":"Gestionează obiceiurile și seriile","New habit":"Obicei nou","Goal this habit serves":"Obiectivul acestui obicei","Add habit":"Adaugă obicei","Your day":"Ziua ta","Timed tasks":"Sarcini cu oră","Tasks":"Sarcini","Decisions to check":"Decizii de verificat","Month":"Luna","Income":"Venituri","Spent":"Cheltuit","Left":"Rămas","Where the month's money went":"Unde s-au dus banii luna asta","Monthly limits (RON)":"Limite lunare (RON)","How long would your savings last?":"Cât ți-ar ajunge economiile?","Savings now":"Economii acum","Monthly income":"Venit lunar","Monthly spending":"Cheltuieli lunare","Entries this month":"Înregistrări luna asta","Pipeline":"Oportunități","Project or opportunity":"Proiect sau oportunitate","Next step":"Pasul următor","Due date":"Termen","Leave out confidential client or employer details.":"Nu trece detalii confidențiale despre clienți sau angajator.","Hours this week, planned and actual":"Ore săptămâna asta, planificate și lucrate","New skill":"Abilitate nouă","Hours a week":"Ore pe săptămână","Target hours a week":"Ore-țintă pe săptămână","Add skill":"Adaugă abilitate","Study hours, last 8 weeks":"Ore de studiu, ultimele 8 săptămâni","Goals":"Obiective","A goal, such as finish an LBO model":"Un obiectiv, de exemplu un model LBO terminat","New goal":"Obiectiv nou","Goal date":"Data obiectivului","Add goal":"Adaugă obiectiv","What each habit is for":"La ce servește fiecare obicei","Your week on one line":"Săptămâna ta pe o linie","Each point is how far you are this week, from 0 to 100%.":"Fiecare punct arată unde ești săptămâna asta, de la 0 la 100%.","Last week's decisions":"Deciziile de săptămâna trecută","Three decisions for next week":"Trei decizii pentru săptămâna viitoare","Decision journal":"Jurnal de decizii","What did you decide?":"Ce ai decis?","Decision":"Decizie","Why, and what do you expect to happen?":"De ce și ce te aștepți să se întâmple?","Reason and expectation":"Motiv și așteptare","Check it on":"Verifică pe","How sure are you?":"Cât de sigur ești?","Save decision":"Salvează decizia","How good is your judgement?":"Cât de bună e judecata ta?"};
 const fixed=[];
 {const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while((n=walk.nextNode())){const t=n.textContent.trim();if(RO[t]){const node=n,o=node.textContent;fixed.push(()=>node.textContent=lang==='ro'?o.replace(t,RO[t]):o)}}
@@ -27,8 +27,10 @@ const plain=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const ALIAS={mancare:'food',casa:'home',chirie:'home',facturi:'bills',sanatate:'health',invatare:'learning',distractie:'fun',altele:'other',salariu:'salary',venit:'income'};
 const DEFAULT_RO={h1:['Read for 20 minutes','Citit 20 de minute'],h2:['Exercise','Sport'],h3:['Plan tomorrow','Planul de mâine'],modelling:['Modelling','Modelare'],reading:['Markets reading','Lecturi despre piețe']};
 const nameOf=x=>lang==='ro'&&DEFAULT_RO[x.id]&&DEFAULT_RO[x.id][0]===x.name?DEFAULT_RO[x.id][1]:x.name;
-const STAGE_RO={Idea:'Idee',Active:'Activ',Waiting:'În așteptare',Won:'Câștigat',Dropped:'Abandonat'};
-const stageName=s=>lang==='ro'?STAGE_RO[s]:s;
+// a project keeps its status in `stage`: "Won" is shown as Done, and the old "Idea" counts as Active
+const STAGE_RO={Active:'Activ',Waiting:'În așteptare',Someday:'Cândva',Won:'Gata',Dropped:'Abandonat'};
+const stageName=s=>lang==='ro'?STAGE_RO[s]:s==='Won'?'Done':s;
+const stageOf=p=>STAGE_RO[p.stage]?p.stage:'Active';
 const RESULT=r=>r==='As expected'?L(r,'Ca așteptat'):L(r,'Altfel decât așteptat');
 const AREA_RO={Money:'Bani',Tasks:'Sarcini',Study:'Studiu',Habits:'Obiceiuri'};
 const area=n=>lang==='ro'?AREA_RO[n]:n;
@@ -175,10 +177,13 @@ function attention(){
   const days=d=>Math.round((Date.parse(today)-Date.parse(d))/864e5);
   const ago=n=>n===1?L('1 day late','întârziat cu o zi'):L(n+' days late','întârziat cu '+n+' zile');
   const toTasks=()=>$('tasks').scrollIntoView({behavior:'smooth',block:'center'});
-  of('p').filter(p=>p.due&&!['Won','Dropped'].includes(p.stage)).forEach(p=>{const n=days(p.due),what=p.next?p.name+': '+p.next:p.name,go=()=>show('work');
+  // a project is only "late" when you can act on it: one that is waiting asks for a follow up on its check date
+  of('p').forEach(p=>{const st=stageOf(p),first=projectTasks(p.key).find(t=>!t.done),step=first?first.name:p.next,go=()=>openProject(p.key);
+    if(st==='Waiting'){if(p.check&&p.check<=today)out.push({rank:55,ic:'work',what:p.waitFor?p.name+': '+p.waitFor:p.name,why:p.check===today?L('follow up today','de urmărit azi'):L('follow up since ','de urmărit din ')+shortDate(p.check),go});return}
+    if(st!=='Active'||!p.due)return;const n=days(p.due),what=step?p.name+': '+step:p.name;
     if(n>0)out.push({rank:100+n,late:true,ic:'work',what,why:ago(n),go});
     else if(n>=-2)out.push({rank:20+n,ic:'work',what,why:n===0?L('due today','termen azi'):n===-1?L('due tomorrow','termen mâine'):L('due in 2 days','termen în 2 zile'),go})});
-  of('t').filter(t=>!t.done&&t.on).forEach(t=>{const n=days(t.on);
+  of('t').filter(t=>!t.done&&t.on).map(t=>projectOf(t)?{...t,name:projectOf(t).name+': '+t.name}:t).forEach(t=>{const n=days(t.on);
     if(n===0&&!t.time)out.push({rank:22,ic:'home',what:t.name,why:L('planned for today','planificată azi'),go:toTasks});
     else if(n>0)out.push({rank:90+n,late:true,ic:'home',what:t.name,why:ago(n),go:toTasks});
     else if(n===0&&t.time&&mins(t.time)+(t.mins||30)<nm)out.push({rank:90,late:true,ic:'home',what:t.name,why:L('was planned at ','era la ')+t.time,go:toTasks})});
@@ -205,7 +210,7 @@ function attention(){
 // when nothing is urgent, still say one concrete thing to do
 function suggestion(){
   const now=new Date(),today=dkey(now),dow=now.getDay();
-  const open=of('t').filter(t=>!t.done&&(!t.on||t.on<=today)),habit=cfg.habits.find(h=>!habitOn(today,h.id));
+  const open=of('t').filter(openToday),habit=cfg.habits.find(h=>!habitOn(today,h.id));
   const current=learnItems().filter(x=>x.status==='reading'),subject=current.find(x=>x.kind==='skill');
   const scroll=id=>()=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
   const type=()=>$('q').focus();
@@ -232,7 +237,7 @@ function overview(){
   $('headline').textContent=total>=75?L('Great week','Săptămână excelentă'):total>=50?L('Good week so far','Săptămână bună'):total>=25?L('Building up','Prinzi ritm'):L('Fresh start','Un nou început');
   focus();
   const now=new Date(),today=dkey(now),m=ronOnly(months[ym(now)]||[]),left=m.reduce((a,e)=>a+(e.inc?e.amt:-e.amt),0);
-  const todays=of('t').filter(t=>t.done===today||(!t.done&&(!t.on||t.on<=today))),done=todays.filter(t=>t.done).length;
+  const todays=of('t').filter(t=>t.done===today||openToday(t)),done=todays.filter(t=>t.done).length;
   const hrs=hoursIn(weekDays()),target=studyTarget();
   const tile=(tab,ic,name,big,sub,viz)=>{const v=el('span');v.innerHTML='<svg class="viz" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">'+viz+'</svg>';
     return el('button',{type:'button',onclick:()=>tab==='home'||tab==='habitCard'?$(tab==='home'?'tasks':tab).scrollIntoView({behavior:'smooth',block:'center'}):show(tab)},el('span',{className:'top'},el('span',{className:'soft',textContent:name}),chip(ic)),el('b',{textContent:big}),el('span',{className:'soft',textContent:sub}),v)};
@@ -278,7 +283,7 @@ function toToday(list){
 function taskRow(t){
   const today=dkey(new Date()),sel=selDay(),before=sel<today,open=openTask===t.key;
   const at=t.time&&(t.on===sel||(sel===today&&t.on>sel))?t.time:'';
-  const meta=[at&&t.mins?span(at,t.mins):at,t.on&&!t.done&&t.on<today&&!before?L('from ','din ')+dayLabel(t.on):'',t.time&&t.on&&!at&&!t.done&&t.on>=today?L('planned ','planificat ')+dayLabel(t.on)+', '+t.time:'',t.rep?'↻ '+repText(t.rep):'',t.ev?L('from Google Calendar','din Google Calendar'):''].filter(Boolean).join(' · ');
+  const meta=[projectOf(t)?.name,at&&t.mins?span(at,t.mins):at,t.on&&!t.done&&t.on<today&&!before?L('from ','din ')+dayLabel(t.on):'',t.time&&t.on&&!at&&!t.done&&t.on>=today?L('planned ','planificat ')+dayLabel(t.on)+', '+t.time:'',t.rep?'↻ '+repText(t.rep):'',t.ev?L('from Google Calendar','din Google Calendar'):''].filter(Boolean).join(' · ');
   const name=el('button',{type:'button',className:'g task'+(t.done?' done':''),onclick:()=>{openTask=open?null:t.key;document.activeElement?.blur();tasks();$('tasks').querySelector('[data-task="'+t.key+'"]')?.focus()}},
     el('span',{textContent:t.name}),el('small',{textContent:meta||L('Time, day, repeat','Oră, zi, repetare'),className:meta?'':'hint'}));
   name.dataset.task=t.key;name.setAttribute('aria-expanded',open);
@@ -309,7 +314,10 @@ function taskEditor(t){
   const rep=el('select',{ariaLabel:L('Repeat: ','Repetare: ')+t.name,onchange:e=>{const v=e.target.value;e.target.blur();if(v==='keep')return;patch(t.key,{rep:v==='week'?weekly:v==='month'?monthly:null,...(v?{on:day}:{})})}},
     ...options.map(([v,n])=>el('option',{value:v,textContent:n,selected:v===(t.rep?'keep':'')})));
   const skip=t.rep&&!t.done?[btn(L('Skip this time','Sari peste data asta'),()=>{const next=nextOn(t.rep,t.on&&t.on>today?t.on:today);patch(t.key,{on:next});$('note').textContent=L('Skipped. Next one: ','Sărit. Următoarea: ')+dayLabel(next)+'.';render()})]:[];
-  return el('div',{className:'when'},...(t.done?[]:[el('label',{},L('Time','Ora'),time),dur,el('label',{},L('Day','Ziua'),date),...quick,rep,...skip]),link);
+  const own=of('p').filter(p=>p.key===t.p||!['Won','Dropped'].includes(stageOf(p)));
+  const proj=own.length?[el('select',{ariaLabel:L('Project for ','Proiectul pentru ')+t.name,onchange:e=>{const v=e.target.value;e.target.blur();patch(t.key,{p:v||null,...(v&&!t.on&&!t.done?{on:today}:{})})}},
+    el('option',{value:'',textContent:L('No project','Fără proiect')}),...own.map(p=>el('option',{value:p.key,textContent:p.name,selected:p.key===t.p})))]:[];
+  return el('div',{className:'when'},...(t.done?[]:[el('label',{},L('Time','Ora'),time),dur,el('label',{},L('Day','Ziua'),date),...quick,rep,...skip]),...proj,link);
 }
 function tasks(){
   const today=dkey(new Date()),sel=selDay(),before=sel<today;
@@ -404,7 +412,7 @@ function timeline(){
 const PREP=/\b(prep|prepare|pregatit|pregateste|flight|zbor|airport|aeroport|train|tren|travel|trip|calatorie)\b/;
 function dayItems(k){
   const today=dkey(new Date()),cal=gcalOn(k);
-  const list=of('t').filter(t=>!t.done&&(k===today?!t.on||t.on===today:t.on===k)).concat(previews(k));
+  const list=of('t').filter(t=>!t.done&&(k===today?(t.on?t.on===today:!projectOf(t)):t.on===k)).concat(previews(k));
   return [...cal.map(x=>({name:x.name,all:!!x.all,from:x.all?null:x.from})),...list.map(t=>({name:t.name,from:t.time?mins(t.time):null}))]
     .sort((a,b)=>(a.all?-1:a.from??1e4)-(b.all?-1:b.from??1e4));
 }
@@ -522,17 +530,117 @@ function links(){
     el('div',{className:'it'},el('span',{className:'g',textContent:nameOf(h)}),el('select',{ariaLabel:L('Goal for ','Obiectiv pentru ')+nameOf(h),onchange:e=>{
       e.target.blur();if(!guard())return;const id=e.target.value;cfg.habits=cfg.habits.map(x=>x.id===h.id?{...x,goal:id||null}:x);save('config',cfg);render()}},...goalOptions(h.goal))))));
 }
-const STAGES=['Idea','Active','Waiting','Won','Dropped'];
+// ---- projects ----
+// projects are p-* items; their tasks are ordinary t-* items that carry the project's key in `p`
+const STAGES=['Active','Waiting','Someday','Won','Dropped'];
+const projectOf=t=>t.p&&items[t.p]||null;
+const projectTasks=key=>of('t').filter(t=>t.p===key);
+let editProj=null,editStep=null;const openGroups=new Set(),stepDraft={};
+// saves at once but redraws a moment later, so the tap that ended an edit still lands
+function quiet(key,change){
+  if(!guard()||!items[key])return;items[key]={...items[key],...change};save(key,items[key]);
+  setTimeout(()=>{if(!typing('pipes'))render()},300);
+}
+const redraw=()=>setTimeout(()=>{if(!typing('pipes'))render()},300);
+const enterBlurs=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+// the single next step that projects used to have becomes their first task
+function moveSteps(){
+  of('p').filter(p=>p.next).forEach(p=>{
+    const name=String(p.next).trim().slice(0,150);let id='t-'+p.key.slice(2);
+    if(items[id]&&items[id].name!==name)id='t-'+uid();
+    if(name&&!items[id]){items[id]={name,done:null,p:p.key};save(id,items[id])}
+    const {key,...v}=p;items[key]={...v,next:''};save(key,items[key]);
+  });
+}
+function addStep(key,name,extra){
+  if(!guard())return false;const title=name.trim().slice(0,150);if(!title||!items[key])return false;
+  put('t-'+uid(),{name:title,done:null,p:key,...extra});return true;
+}
+function setStage(p,v){
+  if(!guard()||!items[p.key])return;
+  const next={...items[p.key],stage:v};
+  if(v==='Won')next.won=dkey(new Date());else delete next.won;
+  if(v==='Waiting')editProj=p.key;
+  put(p.key,next);
+}
+// a project's open tasks with no day go with it; dated and finished ones stay as ordinary tasks
+function dropProject(key){
+  projectTasks(key).forEach(t=>{if(!t.done&&!t.on)drop(t.key);else{const {key:k,p,...v}=t;items[k]=v;save(k,v)}});
+  editProj=null;drop(key);
+}
+function openProject(key){
+  show('work');const st=items[key]&&stageOf(items[key]);
+  if(st&&st!=='Active'&&st!=='Waiting'){openGroups.add(st);pipes()}
+  $('pipes').querySelector('[data-p="'+key+'"]')?.scrollIntoView({block:'center'});
+}
+// "thesis: email supervisor" adds a task to the thesis project
+function projectPrefix(raw){
+  const m=raw.match(/^([^:]{2,80}?)\s*:\s*(\S.*)$/);if(!m)return null;
+  const q=norm(m[1]),all=of('p').filter(p=>!['Won','Dropped'].includes(stageOf(p)));
+  let hit=all.filter(p=>norm(p.name)===q);
+  if(!hit.length)hit=all.filter(p=>norm(p.name).startsWith(q));
+  if(!hit.length)hit=all.filter(p=>norm(p.name).split(' ').some(w=>w.length>2&&w===q));
+  return hit.length?{hit,rest:m[2]}:null;
+}
+function stepRow(t,p){
+  const today=dkey(new Date()),open=editStep===t.key;
+  const when=t.done?'':t.on?(t.on<today?L('late, ','întârziat, ')+shortDate(t.on):dayLabel(t.on))+(t.time?', '+t.time:''):'';
+  const name=el('button',{type:'button',className:'g task'+(t.done?' done':''),onclick:()=>{editStep=open?null:t.key;document.activeElement?.blur();pipes();$('pipes').querySelector('[data-step="'+t.key+'"]')?.focus()}},
+    el('span',{textContent:t.name}),...(when?[el('small',{textContent:when+(t.rep?' ↻':''),className:t.on<today?'late':''})]:[]));
+  name.dataset.step=t.key;name.setAttribute('aria-expanded',open);
+  const row=el('div',{className:'step-row'},el('input',{type:'checkbox',checked:!!t.done,ariaLabel:L('Done: ','Făcut: ')+t.name,onchange:e=>setDone(t,e.target.checked,today)}),name,
+    ...(!t.done&&!(t.on&&t.on<=today)?[btn(L('Today','Azi'),()=>patch(t.key,{on:today}),L('Put on Today: ','Pune pe Azi: ')+t.name)]:[]));
+  if(!open)return row;
+  const title=el('input',{className:'wide',value:t.name,maxLength:150,ariaLabel:L('Task name','Numele sarcinii'),onkeydown:enterBlurs,onblur:redraw,onchange:e=>{const v=e.target.value.trim();if(v)quiet(t.key,{name:v})}});
+  const date=el('input',{type:'date',value:t.on||'',ariaLabel:L('Day for ','Ziua pentru ')+t.name,onblur:redraw,onchange:e=>{const v=e.target.value;quiet(t.key,v?{on:v}:{on:null,time:null,rep:null})}});
+  const time=el('input',{type:'time',value:t.time||'',ariaLabel:L('Time for ','Ora pentru ')+t.name,onblur:redraw,onchange:e=>{const v=e.target.value;quiet(t.key,{time:v||null,...(v&&!items[t.key].on?{on:today}:{})})}});
+  row.append(el('div',{className:'step-edit'},title,...(t.done?[]:[el('label',{},L('Day','Ziua'),date),el('label',{},L('Time','Ora'),time),
+    ...(t.on?[btn(L('No day','Fără zi'),()=>patch(t.key,{on:null,time:null,rep:null}))]:[])]),del(()=>{editStep=null;drop(t.key)},L('Delete task','Șterge sarcina'))));
+  return row;
+}
+function projectCard(p){
+  const today=dkey(new Date()),st=stageOf(p),open=editProj===p.key,all=projectTasks(p.key),todo=all.filter(t=>!t.done),done=all.filter(t=>t.done);
+  const late=st==='Active'&&p.due&&p.due<today,follow=st==='Waiting'&&p.check&&p.check<=today;
+  const status=el('select',{ariaLabel:L('Status of ','Stadiul: ')+p.name,onchange:e=>{const v=e.target.value;e.target.blur();setStage(p,v)}},...STAGES.map(x=>el('option',{value:x,textContent:stageName(x),selected:x===st})));
+  const due=p.due?L('Deadline ','Termen ')+dayLabel(p.due)+(late?L(' · late',' · întârziat'):''):'';
+  const card=el('div',{className:'card proj'},
+    el('div',{className:'proj-head'},el('h3',{textContent:p.name}),Object.assign(btn(open?L('Close','Închide'):L('Edit','Editează'),()=>{editProj=open?null:p.key;document.activeElement?.blur();pipes()},(open?L('Close ','Închide '):L('Edit ','Editează '))+p.name),{className:'link'})),
+    el('div',{className:'proj-sub'},status,el('span',{className:late?'soft late':'soft',textContent:due})));
+  card.dataset.p=p.key;
+  if(st==='Waiting'&&!open)card.append(el('button',{type:'button',className:'wait'+(follow?' follow':''),onclick:()=>{editProj=p.key;document.activeElement?.blur();pipes()}},
+    el('b',{textContent:(follow?L('Follow up: ','De urmărit: '):L('Waiting for ','Aștept: '))+(p.waitFor||L('… (tap to say what)','… (apasă și scrie ce)'))}),
+    el('small',{textContent:p.check?L('Check back ','Verific ')+dayLabel(p.check):L('No check-back date yet','Încă fără dată de verificare')})));
+  if(open){
+    const field=(label,props)=>el('label',{},label,el('input',{ariaLabel:label+': '+p.name,onblur:redraw,...props}));
+    const text=(label,key,max,keep)=>field(label,{value:p[key]||'',maxLength:max,autocomplete:'off',onkeydown:enterBlurs,onchange:e=>{const v=e.target.value.trim();if(v||!keep)quiet(p.key,{[key]:v})}});
+    const date=(label,key)=>field(label,{type:'date',value:p[key]||'',onchange:e=>quiet(p.key,{[key]:e.target.value})});
+    card.append(el('div',{className:'proj-edit'},text(L('Name','Nume'),'name',80,true),date(L('Deadline','Termen'),'due'),
+      ...(st==='Waiting'?[text(L('Waiting for','Aștept'),'waitFor',120),date(L('Check back on','Verific pe'),'check')]:[]),
+      el('div',{className:'row'},...(p.due?[btn(L('Remove deadline','Scoate termenul'),()=>put(p.key,{...items[p.key],due:''}))]:[]),
+        del(()=>dropProject(p.key),todo.some(t=>!t.on)?L('Delete project and its undated tasks','Șterge proiectul și sarcinile fără zi'):L('Delete project','Șterge proiectul')))));
+  }
+  // an older "next step" not yet turned into a task (only until the first sync)
+  if(p.next)card.append(el('div',{className:'soft',textContent:L('Next: ','Urmează: ')+p.next}));
+  card.append(...todo.map(t=>stepRow(t,p)));
+  if(st!=='Won'&&st!=='Dropped'){
+    const input=el('input',{value:stepDraft[p.key]||'',placeholder:todo.length?L('Add a task','Adaugă o sarcină'):L('What is the next step?','Care e pasul următor?'),ariaLabel:L('New task for ','Sarcină nouă pentru ')+p.name,maxLength:150,autocomplete:'off',oninput:e=>stepDraft[p.key]=e.target.value});
+    card.append(el('form',{className:'step-add',onsubmit:e=>{e.preventDefault();const v=input.value,had=document.activeElement===input;delete stepDraft[p.key];input.value='';input.blur();
+      if(!addStep(p.key,v))return;if(had)$('pipes').querySelector('[data-p="'+p.key+'"] .step-add input')?.focus({preventScroll:true})}},input,el('button',{ariaLabel:L('Add task to ','Adaugă sarcina la ')+p.name,textContent:'+'})));
+  }
+  if(done.length){const k='done:'+p.key;card.append(el('details',{open:openGroups.has(k),ontoggle:e=>openGroups[e.target.open?'add':'delete'](k)},el('summary',{textContent:L('Done','Gata')+' ('+done.length+')'}),...done.map(t=>stepRow(t,p))))}
+  return card;
+}
 function pipes(){
-  const all=of('p'),max=Math.max(1,...STAGES.map(s=>all.filter(p=>p.stage===s).length));
-  $('funnel').innerHTML=STAGES.map((s,i)=>{const n=all.filter(p=>p.stage===s).length,w=n/max*440,y=i*32+6;return `<text x="0" y="${y+17}">${stageName(s)}</text><path d="M120 ${y}h${Math.max(2,w)}l${n?10:0} 10v12H120z" fill="var(--acc)" opacity="${1-i*.14}"/><text x="${145+w}" y="${y+17}">${n}</text>`}).join('');
-  $('funnel').setAttribute('aria-label',STAGES.map(s=>stageName(s)+' '+all.filter(p=>p.stage===s).length).join(', '));
-  if($('pipes').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
-  $('pipes').replaceChildren(...STAGES.map(s=>{const l=all.filter(p=>p.stage===s);if(!l.length)return '';
-    return el('div',{className:'card'},el('h2',{textContent:stageName(s)}),...l.map(p=>{const {key,...v}=p;
-      const sel=el('select',{ariaLabel:L('Stage of ','Stadiul: ')+p.name,onchange:e=>{if(guard())put(key,{...v,stage:e.target.value,...(e.target.value==='Won'?{won:dkey(new Date())}:{})})}},...STAGES.map(x=>el('option',{value:x,textContent:stageName(x),selected:x===p.stage})));
-      const nx=el('input',{value:p.next||'',placeholder:L('Next step','Pasul următor'),ariaLabel:L('Next step for ','Pasul următor: ')+p.name,onchange:e=>{if(guard())put(key,{...v,next:e.target.value})}});
-      return el('div',{className:'it'},el('span',{className:'g'},el('b',{textContent:p.name}),el('div',{className:'soft',textContent:p.due?L('Due ','Termen ')+p.due+(p.due<dkey(new Date())&&!['Won','Dropped'].includes(s)?L(' (late)',' (întârziat)'):''):''})),nx,sel,del(()=>drop(key),L('Delete item','Șterge')))}))}).filter(Boolean));
+  if(typing('pipes'))return;
+  const all=of('p'),soon=(a,b)=>String(a||'9').localeCompare(String(b||'9'));
+  const groups=STAGES.map(st=>{const l=all.filter(p=>stageOf(p)===st);
+    l.sort((a,b)=>st==='Waiting'?soon(a.check,b.check):soon(a.due,b.due));
+    if(!l.length)return null;
+    const title=stageName(st)+' ('+l.length+')';
+    if(st==='Active'||st==='Waiting')return el('div',{className:'group'},el('h2',{textContent:title}),...l.map(projectCard));
+    return el('details',{className:'group',open:openGroups.has(st),ontoggle:e=>openGroups[e.target.open?'add':'delete'](st)},el('summary',{textContent:title}),...l.map(projectCard));
+  }).filter(Boolean);
+  $('pipes').replaceChildren(...(groups.length?groups:[empty(L('No projects yet. Add your first one above.','Niciun proiect încă. Adaugă primul mai sus.'))]));
 }
 const habitText=g=>{const l=cfg.habits.filter(h=>h.goal===g);return l.length?L('Habits, last 7 days: ','Obiceiuri, ultimele 7 zile: ')+l.map(h=>nameOf(h)+' '+week7(h)+L(' of 7',' din 7')).join(', '):L('No habit linked yet.','Niciun obicei legat încă.')};
 function goals(){
@@ -997,7 +1105,8 @@ const wdName=n=>new Date(2024,0,7+n).toLocaleDateString(loc(),{weekday:'short'})
 const ordinal=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 const repText=r=>r.type==='week'?L('every ','în fiecare ')+[...r.days].sort((a,b)=>(a||7)-(b||7)).map(wdName).join(', '):L('every month on the '+ordinal(r.day),'lunar, pe '+r.day);
 const dayLabel=k=>{const today=dkey(new Date());return k===today?L('today','azi'):k===dkey(addDays(new Date(),1))?L('tomorrow','mâine'):dayDate(k).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short',...(k.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})})};
-const openToday=t=>!t.done&&(!t.on||t.on<=dkey(new Date()));
+// a project task with no day stays inside its project
+const openToday=t=>!t.done&&(t.on?t.on<=dkey(new Date()):!projectOf(t));
 // later occurrences of repeating tasks, shown when you look at a coming day
 const previews=k=>{const today=dkey(new Date());return k>today?of('t').filter(t=>!t.done&&t.rep&&k>(t.on>today?t.on:today)&&repOn(t.rep,k)):[]};
 // ticking a repeating task keeps it as done and creates the next one; unticking takes that back
@@ -1007,7 +1116,7 @@ function setDone(t,on,doneDay){
   if(tick&&!v.rep)$('note').textContent=tick.trim();
   if(on&&v.rep){
     const from=v.on&&v.on>today?v.on:today,next=nextOn(v.rep,from),sid=v.sid||key.slice(2),nk='t-'+sid+'-'+next;
-    if(!items[nk]){items[nk]={name:v.name,done:null,on:next,rep:v.rep,sid,...(v.time?{time:v.time}:{}),...(v.mins?{mins:v.mins}:{})};save(nk,items[nk])}
+    if(!items[nk]){items[nk]={name:v.name,done:null,on:next,rep:v.rep,sid,...(v.p?{p:v.p}:{}),...(v.time?{time:v.time}:{}),...(v.mins?{mins:v.mins}:{})};save(nk,items[nk])}
     v.sid=sid;v.nxt=nk;$('note').textContent=L('Done. Next one: ','Făcut. Următoarea: ')+dayLabel(next)+'.'+tick;
   }else if(!on&&v.nxt){
     const n=items[v.nxt];
@@ -1132,31 +1241,34 @@ $('form').onsubmit=ev=>{
   const bk=raw.match(/^(book|carte|learn|subject|materie|subiect)\s*:\s*(.+)$/i);
   if(bk){const k=/^(book|carte)$/i.test(bk[1])?'book':'skill';if(addLearn(k,bk[2].slice(0,100)))$('note').textContent=L('Added to Learn, under Next.','Adăugat la Învăț, în Urmează.');$('q').value='';return}
   closeAsk();
+  const proj=projectPrefix(raw);
+  if(proj&&proj.hit.length>1){$('note').textContent=L('Which project? ','Care proiect? ')+proj.hit.map(p=>p.name).join(', ')+'.';return}
+  const project=proj?.hit[0],said=proj?proj.rest:raw;
   // "water", "+2 water", "3 glasses of water" (a bare "45 water" stays money)
-  const wa=plain(raw.toLowerCase()).match(/^(?:([+-])\s*(\d{1,2})?\s*(?:(?:glass(?:es)?|pahar(?:e)?)\s+(?:of\s+|de\s+)?)?|(\d{1,2})\s*(?:glass(?:es)?|pahar(?:e)?)\s+(?:of\s+|de\s+)?|(?:a\s+|un\s+)?(?:(?:glass|pahar)\s+(?:of\s+|de\s+)?)?)(?:water|apa)$/);
+  const wa=!project&&plain(raw.toLowerCase()).match(/^(?:([+-])\s*(\d{1,2})?\s*(?:(?:glass(?:es)?|pahar(?:e)?)\s+(?:of\s+|de\s+)?)?|(\d{1,2})\s*(?:glass(?:es)?|pahar(?:e)?)\s+(?:of\s+|de\s+)?|(?:a\s+|un\s+)?(?:(?:glass|pahar)\s+(?:of\s+|de\s+)?)?)(?:water|apa)$/);
   if(wa){
     const on=entryDay(),tick=addWater(on,(wa[1]==='-'?-1:1)*+(wa[2]||wa[3]||1))||'';
     $('note').textContent=L('Water: ','Apă: ')+waterOn(on)+L(' of ',' din ')+waterGoal()+L(' glasses',' pahare')+onDay(on)+'.'+tick;$('q').value='';return}
-  if(quickWords(raw)){$('q').value='';return}
+  if(!project&&quickWords(raw)){$('q').value='';return}
   // other days and repeats: "tomorrow call bank", "fri gym", "15.01 pay tax", "every mon, thu gym"
   const today=dkey(new Date()),note_=t=>{$('note').textContent=t};
-  const every=parseRepeat(raw);
+  const every=parseRepeat(said);
   if(every?.daily){note_(L('Daily things are habits. Add it in Settings, under Habits.','Lucrurile zilnice sunt obiceiuri. Adaugă-l în Setări, la Obiceiuri.'));return}
   if(every?.unsupported){note_(L('Repeats work weekly or monthly: every mon gym, every month 1 rent.','Repetarea merge săptămânal sau lunar: fiecare luni sală, lunar 1 chirie.'));return}
   // the time comes out first, so day words and the name can be in any order
-  let text=every?every.rest:raw;const clock=parseTime(text,{isMoney:moneyWord,isDay:b=>{const w=tok(b).map(key_);return [1,2,3].some(n=>w.length>=n&&dayAt(w,w.length-n)?.n===n)}}),time=clock?.time,len=clock?.len;
+  let text=every?every.rest:said;const clock=parseTime(text,{isMoney:moneyWord,isDay:b=>{const w=tok(b).map(key_);return [1,2,3].some(n=>w.length>=n&&dayAt(w,w.length-n)?.n===n)}}),time=clock?.time,len=clock?.len;
   if(clock)text=clock.rest;
   let day=parseDay(text,!!clock);
   if(!day){const y=text.match(/^(\+?\s*\d.*\S)\s+(?:yesterday|ieri)$/i);if(y)day={date:dkey(addDays(new Date(),-1)),rest:y[1]}}
   if(day)text=day.rest;
   const logs=/^\+?\s*\d+(?:[.,]\d+)?\s*(h|hr|hrs|hours?|ore|m|min|mins|minutes?|minute)(?![\p{L}])/iu.test(text)||/^\+?\s*\d+(?:[.,]\d{1,2})?(\s+\S+)?/.test(text)&&moneyWord(text.replace(/^\+?\s*\d+(?:[.,]\d{1,2})?\s*/,'').split(/\s+/)[0]||'>');
-  if(!time&&day&&!every&&logs){
+  if(!project&&!time&&day&&!every&&logs){
     if(day.date>today){note_(L('Money and study are logged on today or a past day.','Banii și studiul se notează azi sau într-o zi trecută.'));return}
   }
   const logDay=day&&day.date<today?day.date:null;
   // the day on screen, when it is not today
   const here=!$('home').hidden&&selDay()!==today?selDay():null;
-  if(time||every||(day&&!logs)||(!/^\+?\s*\d/.test(text)&&!/^(>|→)/.test(text))){
+  if(project||time||every||(day&&!logs)||(!/^\+?\s*\d/.test(text)&&!/^(>|→)/.test(text))){
     let on=day?.date||(every&&here<today?null:here)||(time||every?today:null),repeat=null;
     if(every){
       const d=dayDate(on),r=every.rep;
@@ -1165,8 +1277,8 @@ $('form').onsubmit=ev=>{
     }
     const title=text.trim().slice(0,150);
     if(!title){note_(L('Add what the task is, for example every mon gym.','Scrie și ce sarcină e, de exemplu fiecare luni sală.'));return}
-    put('t-'+uid(),{name:title,done:null,...(on?{on}:{}),...(time?{time}:{}),...(len?{mins:len}:{}),...(repeat?{rep:repeat}:{})});
-    note_(L('Task added','Sarcină adăugată')+(on?L(' for ',' pentru ')+dayLabel(on):L(' under Today',' pe Azi'))+(time?(len?', '+span(time,len):L(' at ',' la ')+time):'')+((repeat?', '+repText(repeat):'')+'.').replace('..','.'));
+    put('t-'+uid(),{name:title,done:null,...(project?{p:project.key}:{}),...(on?{on}:{}),...(time?{time}:{}),...(len?{mins:len}:{}),...(repeat?{rep:repeat}:{})});
+    note_(L('Task added','Sarcină adăugată')+(project?L(' to ',' la ')+project.name:'')+(on?L(' for ',' pentru ')+dayLabel(on):project?'':L(' under Today',' pe Azi'))+(time?(len?', '+span(time,len):L(' at ',' la ')+time):'')+((repeat?', '+repText(repeat):'')+'.').replace('..','.'));
     $('q').value='';return}
   if(day)$('q').value=text;
   const h=text.match(/^(\d+(?:[.,]\d+)?)\s*(h|hr|hrs|hours?|ore|m|min|mins|minutes?|minute)(?![\p{L}])\s*(.*)$/iu);
@@ -1199,7 +1311,7 @@ $('month').onchange=e=>{month=e.target.value;render()};
 document.querySelectorAll('form[data-add]').forEach(f=>f.onsubmit=ev=>{
   ev.preventDefault();if(!guard())return;const v=i=>$(i).value.trim(),k=f.dataset.add;
   if(k==='habit'&&v('hname')){cfg.habits.push({id:uid(),name:v('hname'),...(v('hgoal')?{goal:v('hgoal')}:{})});save('config',cfg)}
-  if(k==='pipe'&&v('pname'))put('p-'+uid(),{name:v('pname'),next:v('pnext'),due:v('pdue'),stage:'Idea'});
+  if(k==='pipe'&&v('pname'))put('p-'+uid(),{name:v('pname'),due:v('pdue'),stage:'Active'});
   if(k==='goal'&&v('gname'))put('g-'+uid(),{name:v('gname'),due:v('gdue'),pct:0});
   if(k==='journal'&&v('jwhat'))put('j-'+uid(),{what:v('jwhat'),why:v('jwhy'),check:v('jdate'),conf:+v('jconf'),result:''});
   f.reset();if(k==='journal')defaults();render();
@@ -1773,6 +1885,8 @@ export function openLedger({openStore,email,lock,signOut,calendar:c}){
   col=openStore({
     onDocs:docs=>{takeDocs(docs);ready=true;applyPrefs();render();
       if(calendar.back?.ok){calendar.back=null;if(!set.gcal)setTimeout(()=>{set.gcal=true;save('settings',set);render()})}},
-    onStatus:s=>{sync=s;syncLine()},
+    onStatus:s=>{sync=s;syncLine();
+      // only with the server's own copy in hand, so an old one on this device cannot undo newer changes
+      if(ready&&s.state==='synced'&&of('p').some(p=>p.next)){moveSteps();render()}},
   });
 }

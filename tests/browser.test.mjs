@@ -235,6 +235,44 @@ test('Left counts every RON account that is not savings, so a transfer between t
   if (process.env.SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: '/tmp/left-home.png' }); await p.click('nav [data-t=money]'); await p.screenshot({ path: '/tmp/left-money.png' }); await p.setViewportSize({ width: 1280, height: 720 }); }
   await status(p, 'synced');
 });
+test('projects: an old next step becomes a task, waiting is never late, and project tasks reach Today', async () => {
+  const p = phone.page, card = n => p.locator('#pipes .proj', { has: p.locator('h3', { hasText: n }) }), today = () => p.locator('#tasks [data-task]');
+  const d = n => { const x = new Date(Date.now() + n * 864e5); return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); };
+  // saved the old way, with a next step and a passed deadline
+  await p.click('#gear'); await p.click('text=Bring in a backup');
+  const b = fakeBackup(); b.items['p-' + Date.now().toString(36) + 'zz01'] = { name: 'Thesis', next: 'Fix tables', due: d(-3), stage: 'Waiting' };
+  b.items['p-' + Date.now().toString(36) + 'zz02'] = { name: 'Old idea', next: '', due: '', stage: 'Idea' };
+  await p.fill('#restoreText', JSON.stringify(b)); await p.click('#restore'); await p.waitForSelector('text=This backup holds'); await p.click('#restore'); await p.waitForSelector('text=match the backup'); await status(p, 'synced');
+  await p.click('nav [data-t=work]'); await card('Thesis').locator('[data-step]', { hasText: 'Fix tables' }).waitFor(); assert.equal(await card('Thesis').locator('text=Next:').count(), 0);
+  assert.equal(await card('Old idea').locator('select').inputValue(), 'Active');
+  assert.doesNotMatch(await card('Thesis').textContent(), /late/);
+  await p.click('nav [data-t=home]'); assert.equal(await today().filter({ hasText: 'Fix tables' }).count(), 0); assert.equal(await today().filter({ hasText: 'Buy lemons' }).count(), 0);
+  assert.equal(await p.locator('#focus', { hasText: 'Thesis' }).count(), 0);
+  // what it waits for, typed on the card; on the check date it asks for a follow up
+  await p.click('nav [data-t=work]'); await card('Thesis').locator('.wait').click();
+  await card('Thesis').locator('input[aria-label^="Waiting for"]').fill('feedback'); await card('Thesis').locator('input[aria-label^="Check back"]').fill(d(0)); await card('Thesis').locator('.link').click();
+  assert.match(await card('Thesis').locator('.wait').textContent(), /Follow up: feedback/);
+  await p.click('nav [data-t=home]'); await p.locator('#focus', { hasText: 'Thesis: feedback' }).waitFor({ timeout: 3000 });
+  // added on the card and from the quick bar; "Today" puts it on the day, ticking there shows in the project
+  await p.click('nav [data-t=work]'); await card('Thesis').locator('.step-add input').fill('Write conclusion'); await p.keyboard.press('Enter'); await card('Thesis').locator('[data-step]', { hasText: 'Write conclusion' }).waitFor();
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'New task for Thesis');
+  await say(p, 'thesis: email supervisor'); assert.match(await p.textContent('#note'), /Task added to Thesis/); await card('Thesis').locator('[data-step]', { hasText: 'email supervisor' }).waitFor();
+  await say(p, 'thesis: tomorrow 10:00 print'); assert.match(await p.textContent('#note'), /to Thesis for tomorrow at 10:00/);
+  await card('Thesis').locator('[aria-label="Put on Today: Write conclusion"]').click();
+  await p.click('nav [data-t=home]'); const row = p.locator('#tasks .it', { hasText: 'Write conclusion' }); assert.match(await row.textContent(), /Thesis/); assert.equal(await today().filter({ hasText: 'email supervisor' }).count(), 0);
+  await row.locator('input[type=checkbox]').check(); await p.click('nav [data-t=work]'); await card('Thesis').locator('summary').click(); assert.equal(await card('Thesis').locator('details input:checked').count(), 1);
+  // an everyday task can be moved into a project from Today
+  await p.click('nav [data-t=home]'); await today().filter({ hasText: 'Water the plastic plant' }).click();
+  await p.selectOption('#tasks select[aria-label^="Project for"]', { label: 'Old idea' }); await p.click('nav [data-t=work]'); await card('Old idea').locator('[data-step]', { hasText: 'plastic plant' }).waitFor();
+  // edit on the screen: a task's name, then the project's status and name
+  await card('Old idea').locator('[data-step]').click(); await card('Old idea').locator('input[aria-label="Task name"]').fill('Water the fern'); await p.keyboard.press('Enter'); await card('Old idea').locator('[data-step]', { hasText: 'fern' }).waitFor();
+  await card('Old idea').locator('.link').click(); await card('Old idea').locator('input[aria-label^="Name"]').fill('Garden'); await p.keyboard.press('Enter'); await card('Garden').waitFor();
+  await card('Garden').locator('select').first().selectOption('Someday'); await p.locator('#pipes summary', { hasText: 'Someday' }).click(); await card('Garden').waitFor();
+  await card('Lemonade stand').locator('select').first().selectOption('Won'); await p.locator('#pipes summary', { hasText: 'Done (1)' }).waitFor();
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  await status(p, 'synced'); await status(pc.page, 'synced'); await pc.page.click('nav [data-t=work]'); await pc.page.locator('#pipes h3', { hasText: 'Thesis' }).waitFor();
+  if (process.env.SHOT) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: '/tmp/projects-phone.png', fullPage: true }); await pc.page.setViewportSize({ width: 1400, height: 900 }); await pc.page.screenshot({ path: '/tmp/projects-pc.png', fullPage: true }); }
+});
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
   b.money[m].push({ id: 'zz1', cat: evil, amt: 900, inc: false, note: evil, day: 1 }, { id: 'zz2', cat: '<img/src=x/onerror=window.hacked=1>', amt: 5, inc: true, note: '', day: 1 });
