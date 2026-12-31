@@ -212,6 +212,29 @@ test('an entry can be corrected, and a monthly limit opens to the entries it add
   assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390);
   if (process.env.SHOT) await q.locator('#limits').screenshot({ path: process.env.SHOT });
 });
+test('Left counts every RON account that is not savings, so a transfer between them changes nothing', async () => {
+  const p = pc.page; await p.click('nav [data-t=money]'); await p.selectOption('#month', { index: 0 });
+  const num = async id => Number((await p.textContent(id)).replace('−', '-').replace(/[^0-9.-]/g, '')), bridge = () => p.getAttribute('#water', 'aria-label'), cents = v => Math.round(v * 100);
+  const account = async (name, cur, bal) => { await p.click('#segMoney [data-v=accounts]'); await p.locator('#acName').evaluate(e => { const d = e.closest('details'); if (d) d.open = true; }); await p.fill('#acName', name); await p.selectOption('#acKind', 'bank'); await p.selectOption('#acCur', cur); await p.fill('#acBal', String(bal)); await p.press('#acBal', 'Enter'); await p.click('#segMoney [data-v=month]'); };
+  const start = await num('#sLeft');
+  await account('Second', 'RON', 100); assert.equal(cents(await num('#sLeft')), cents(start + 100));
+  const before = await num('#sLeft'), spent = await num('#sOut'), got = await num('#sIn');
+  // everything in the default account moves out of it: the total must not turn into 0
+  await say(p, '5000 fakebank > second');
+  assert.equal(await num('#sLeft'), before); assert.equal(await num('#sOut'), spent); assert.equal(await num('#sIn'), got); assert.doesNotMatch(await bridge(), /exchange/);
+  assert.ok(await p.locator('#ents .moved', { hasText: 'Fakebank → Second' }).count() >= 1);
+  await say(p, '20 food second'); assert.equal(cents(await num('#sLeft')), cents(before - 20)); assert.equal(cents(await num('#sOut')), cents(spent + 20));
+  const sum = async () => (await bridge()).replace(' RON', '').split(', ').map(x => Number(x.split(' ').at(-1).replace(/,/g, '')));
+  const bars = await sum(); assert.match(await bridge(), /^start /); assert.match(await p.textContent('#mFlow'), /in 2 accounts/);
+  assert.ok(Math.abs(bars.at(-1) - await num('#sLeft')) < 1);
+  // another currency is not added to the RON total, it is named beside it
+  await account('Travel', 'EUR', 40); assert.equal(cents(await num('#sLeft')), cents(before - 20)); assert.match(await p.textContent('#mFlow'), /Also 340 MDL, 40 EUR, not in this total/);
+  await say(p, '50 ron > 10 eur travel'); assert.equal(cents(await num('#sLeft')), cents(before - 70)); assert.match(await bridge(), /exchange 50/); assert.match(await p.textContent('#mFlow'), /Also 340 MDL, 50 EUR/);
+  await p.click('nav [data-t=home]'); const tile = p.locator('#tiles button', { hasText: 'Money left' }); assert.match(await tile.textContent(), /RON in 2 accounts · \+340 MDL · \+50 EUR/);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (process.env.SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: '/tmp/left-home.png' }); await p.click('nav [data-t=money]'); await p.screenshot({ path: '/tmp/left-money.png' }); await p.setViewportSize({ width: 1280, height: 720 }); }
+  await status(p, 'synced');
+});
 test('text that looks like code is only ever shown as text', async () => {
   const p = pc.page, evil = '<img src=x onerror=window.hacked=1><svg onload=window.hacked=1>', b = fakeBackup(), m = Object.keys(b.money).sort().at(-1);
   b.money[m].push({ id: 'zz1', cat: evil, amt: 900, inc: false, note: evil, day: 1 }, { id: 'zz2', cat: '<img/src=x/onerror=window.hacked=1>', amt: 5, inc: true, note: '', day: 1 });
