@@ -517,28 +517,43 @@ function setMood(k,change){
   if(v.s||v.n)days[d]=v;else delete days[d];
   mlog[m]=days;save('mo-'+m,{days});render();
 }
-// five shades and one line; made once and updated in place, so a tap is never lost to a redraw
+// the longer note: saved when you leave it, after a short pause, and when the app goes to the background
+let noteFlush=()=>{};
+function noteArea(){
+  let day=dkey(new Date()),noteDay=day,timer=0;
+  const box=el('textarea',{rows:4,maxLength:4000});
+  const flush=()=>{if(!timer)return;clearTimeout(timer);timer=0;const n=box.value.trim();if(n!==(moodOn(noteDay).n||''))setMood(noteDay,{n})};
+  box.onfocus=()=>noteDay=day;box.onblur=flush;
+  box.oninput=()=>{clearTimeout(timer);timer=setTimeout(flush,1500);noteFlush=flush};
+  return{box,update:k=>{
+    const moved=k!==day;day=k;
+    box.placeholder=L('How did the day go? (optional)','Cum a decurs ziua? (opțional)');box.setAttribute('aria-label',L('Note about the day','Notă despre zi'));
+    if(moved||document.activeElement!==box){box.value=moodOn(k).n||'';noteDay=k}
+  }};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)noteFlush()});
+addEventListener('pagehide',()=>noteFlush());
+// five shades; made once and updated in place, so a tap is never lost to a redraw
 function moodPicker(box){
-  let day=dkey(new Date()),noteDay=day;
-  const shades=MOODS.map((_,i)=>el('button',{type:'button',onclick:()=>setMood(day,{s:shadeOf(moodOn(day))===i+1?0:i+1})},el('i',{className:'p'+(i+1)}),el('span')));
-  const note=el('input',{maxLength:120,autocomplete:'off',enterKeyHint:'done',onfocus:()=>noteDay=day,onchange:()=>setMood(noteDay,{n:note.value.trim()}),onkeydown:e=>{if(e.key==='Enter')note.blur()}});
-  const group=el('div',{className:'shades',role:'group'},...shades);box.append(group,note);
+  let day=dkey(new Date());
+  const shades=MOODS.map((_,i)=>el('button',{type:'button',onclick:()=>{noteFlush();setMood(day,{s:shadeOf(moodOn(day))===i+1?0:i+1})}},el('i',{className:'p'+(i+1)}),el('span')));
+  const group=el('div',{className:'shades',role:'group'},...shades);box.append(group);
   return k=>{
-    const v=moodOn(k),s=shadeOf(v),moved=k!==day;day=k;
+    day=k;const s=shadeOf(moodOn(k));
     shades.forEach((b,i)=>{b.lastChild.textContent=L(...MOODS[i]);b.setAttribute('aria-pressed',s===i+1)});
     group.setAttribute('aria-label',L('How the day was','Cum a fost ziua'));
-    note.hidden=!s&&!v.n;note.placeholder=L('One line about it (optional)','Un rând despre ea (opțional)');note.setAttribute('aria-label',L('Note about the day','Notă despre zi'));
-    if(moved||document.activeElement!==note){note.value=v.n||'';noteDay=k}
   };
 }
-const moodToday=moodPicker($('moodRow'));
+const moodToday=moodPicker($('moodRow')),noteToday=noteArea();
+$('moodRow').append(noteToday.box);
 function mood(){
   const today=dkey(new Date()),k=isPast()?selDay():today;
   $('moodQ').textContent=k===today?L('How was today?','Cum a fost azi?'):L('How was ','Cum a fost ')+dayName(k)+'?';
-  moodToday(k);
+  moodToday(k);noteToday.update(k);
+  const v=moodOn(k);noteToday.box.hidden=!shadeOf(v)&&!v.n&&document.activeElement!==noteToday.box;
 }
 // Year in Pixels: months across, days down; tap a square to see that day
-let pxDay=null,pxUpdate=null;
+let pxDay=null,pxUpdate=null,pxNote=null,pxMode='day'; // day: the summary; read: the whole note; edit: writing it
 function pixels(){
   const today=dkey(new Date()),y=+year,had=document.activeElement?.dataset?.px;
   let n=0;const cells=[el('span')];
@@ -549,7 +564,7 @@ function pixels(){
       if(d>monthLen(y,m)){cells.push(el('span'));continue}
       const k=y+'-'+pad(m+1)+'-'+pad(d),v=moodOn(k),s=shadeOf(v);if(s)n++;
       const b=el('button',{type:'button',className:(s?'p'+s:'')+(k===today?' pxnow':'')+(k===pxDay?' pxsel':''),disabled:k>today,onclick:()=>openPixel(k)});
-      b.dataset.px=k;b.title=dayDate(k).toLocaleDateString(loc(),{day:'numeric',month:'long'})+', '+moodName(s)+(v.n?', '+v.n:'');b.setAttribute('aria-label',b.title);cells.push(b);
+      b.dataset.px=k;b.title=dayDate(k).toLocaleDateString(loc(),{day:'numeric',month:'long'})+', '+moodName(s)+(v.n?', '+(v.n.length>80?v.n.slice(0,80)+'…':v.n):'');b.setAttribute('aria-label',b.title);cells.push(b);
     }
   }
   $('px').replaceChildren(...cells);
@@ -559,17 +574,34 @@ function pixels(){
   $('pxKey').replaceChildren(...MOODS.map((w,i)=>el('span',{},el('i',{className:'p'+(i+1)}),L(...w))));
   pixelSheet();
 }
-function closePixel(){if(!pxDay)return;pxDay=pxUpdate=null;$('pxSheet').hidden=true;$('pxSheet').replaceChildren();pixels()}
+function closePixel(){if(!pxDay)return;noteFlush();pxDay=pxUpdate=pxNote=null;$('pxSheet').hidden=true;$('pxSheet').replaceChildren();pixels()}
 function openPixel(k){
-  pxDay=k;const box=$('pxSheet');$('note').textContent='';
+  noteFlush();pxDay=k;pxMode='day';const box=$('pxSheet');$('note').textContent='';
   const pick=el('div',{className:'mood'});pxUpdate=moodPicker(pick);
-  box.replaceChildren(el('h2',{textContent:dayDate(k).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}),pick,el('div',{className:'pxday'}),
+  box.replaceChildren(el('h2',{textContent:dayDate(k).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}),el('div',{className:'pxmain'},pick,el('div',{className:'pxday'}),
     el('div',{className:'row'},el('button',{type:'button',textContent:L('Open day','Deschide ziua'),onclick:()=>{closePixel();picked=k===dkey(new Date())?null:k;show('home');render()}}),
-      el('button',{type:'button',textContent:L('Close','Închide'),onclick:closePixel})));
+      el('button',{type:'button',textContent:L('Close','Închide'),onclick:closePixel}))),noteView());
   box.hidden=false;box.onkeydown=e=>{if(e.key==='Escape')closePixel()};pixels();box.querySelector('.shades button').focus({preventScroll:true});
 }
+// the whole note in its own window: read it, or write it
+function noteView(){
+  pxNote=noteArea();
+  const go=mode=>{noteFlush();pxMode=mode;pixelSheet()};
+  return el('div',{className:'pxnote',hidden:true},el('div',{className:'pxfull'}),pxNote.box,
+    el('div',{className:'row'},el('button',{type:'button',className:'pxedit',textContent:L('Edit','Editează'),onclick:()=>{go('edit');pxNote.box.focus()}}),
+      el('button',{type:'button',className:'pxback',onclick:()=>go(pxMode==='edit'&&moodOn(pxDay).n?'read':'day')})));
+}
+function noteLine(k){
+  const n=moodOn(k).n,open=()=>{pxMode=n?'read':'edit';pixelSheet();if(!n)pxNote.box.focus()};
+  if(!n)return el('button',{type:'button',className:'link pxadd',textContent:L('Add a note','Adaugă o notă'),onclick:open});
+  return el('div',{},el('div',{className:'pxhead'},el('b',{textContent:L('Note','Notă')}),btn('•••',open,L('Read the whole note','Citește toată nota'))),el('span',{className:'clip',textContent:n,onclick:open}));
+}
 function pixelSheet(){
-  if(!pxDay)return;const k=pxDay;pxUpdate(k);
+  if(!pxDay)return;const k=pxDay,box=$('pxSheet');pxUpdate(k);pxNote.update(k);
+  box.querySelector('.pxmain').hidden=pxMode!=='day';box.querySelector('.pxnote').hidden=pxMode==='day';
+  box.querySelector('.pxfull').hidden=pxMode!=='read';box.querySelector('.pxfull').textContent=moodOn(k).n||'';
+  pxNote.box.hidden=pxMode!=='edit';box.querySelector('.pxedit').hidden=pxMode!=='read';
+  box.querySelector('.pxback').textContent=pxMode==='edit'?L('Done','Gata'):L('Back','Înapoi');
   const habitsDone=cfg.habits.filter(h=>habitOn(k,h.id)).map(nameOf),tasksDone=of('t').filter(t=>t.done===k).map(t=>t.name);
   const spend=moneyOn(k).filter(e=>spendOf(e)),sums=CURS.map(c=>[c,r2(spend.filter(e=>curOf(e)===c).reduce((a,e)=>a+spendOf(e),0))]).filter(x=>x[1]).map(([c,v])=>money(v)+' '+c).join(' + ');
   const hrs=+hoursIn([k]).toFixed(2),water=waterOn(k);
@@ -578,7 +610,7 @@ function pixelSheet(){
     ...(tasksDone.length?[line(L('Tasks done','Sarcini făcute'),tasksDone.join(', '))]:[]),
     ...(spend.length?[line(L('Spent ','Cheltuit ')+sums,spend.map(e=>catName(e.cat)+(e.note?' · '+e.note:'')+' '+money(spendOf(e))).join(', '))]:[]),
     ...(hrs?[line(L('Study','Studiu'),hrs+' h')]:[]),...(water?[line(L('Water','Apă'),water+(water===1?L(' glass',' pahar'):L(' glasses',' pahare')))]:[])];
-  $('pxSheet').querySelector('.pxday').replaceChildren(...(rows.length?rows:[el('div',{className:'soft',textContent:L('Nothing else logged this day.','Nimic altceva notat în ziua asta.')})]));
+  box.querySelector('.pxday').replaceChildren(noteLine(k),...(rows.length?rows:[el('div',{className:'soft',textContent:L('Nothing else logged this day.','Nimic altceva notat în ziua asta.')})]));
 }
 function habits(){
   const now=isPast()?dayDate(selDay()):new Date(),today=dkey(now),past_=isPast();
