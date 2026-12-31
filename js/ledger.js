@@ -255,7 +255,7 @@ function overview(){
   }
   const f=flowOf(ym(now));
   $('tiles').replaceChildren(
-    f?tile('money','money',L('Money left','Bani rămași'),fmt(f.end),L('RON in ','RON în ')+f.acc.name,spark):
+    f?tile('money','money',L('Money left','Bani rămași'),fmt(f.end),L('RON in ','RON în ')+f.where+otherMoney().map(([c,v])=>' · '+signed(v)+' '+c).join(''),spark):
     tile('money','money',m.length?(left<0?L('Over income','Peste venit'):L('Money left','Bani rămași')):L('Money','Bani'),m.length?fmt(Math.abs(left)):'0',m.length?L('RON this month','RON luna asta'):L('no entries yet','încă nimic notat'),spark),
     tile('learn','learning',L('Study','Studiu'),+hrs.toFixed(1)+' h',target?L('of '+target+' h this week','din '+target+' h săptămâna asta'):L('pick a subject in Learn','alege un subiect la Învăț'),bars(dayHours.map(h=>h/mh))),
     tile('review','habit',L('Habits','Obiceiuri'),String(sc[3].hit),L('of '+sc[3].poss+' this week','din '+sc[3].poss+' săptămâna asta'),bars(wd.map(k=>cfg.habits.length?cfg.habits.filter(h=>habitOn(k,h.id)).length/cfg.habits.length:0))),
@@ -676,7 +676,7 @@ function save(id,data){
 
 function water(){
   const {i,o,c}=totals(),f=flowOf(month);
-  const cats=Object.entries(f?ronOnly(months[month]||[]).filter(e=>spendOf(e)&&(!e.acc||e.acc===f.acc.key)).reduce((t,e)=>(t[e.cat]=r2((t[e.cat]||0)+spendOf(e)),t),{}):c).sort((a,b)=>b[1]-a[1]);
+  const cats=Object.entries(f?ronOnly(months[month]||[]).filter(e=>spendOf(e)&&(!e.acc||f.ids.has(e.acc))).reduce((t,e)=>(t[e.cat]=r2((t[e.cat]||0)+spendOf(e)),t),{}):c).sort((a,b)=>b[1]-a[1]);
   // only the biggest categories get their own bar
   const out=cats.filter(x=>x[1]>0),backIn=r2(-cats.filter(x=>x[1]<0).reduce((a,x)=>a+x[1],0));
   const shown=out.filter(x=>x[0]!=='other').slice(0,4),rest=out.filter(x=>!shown.includes(x)).reduce((a,x)=>a+x[1],0);
@@ -687,7 +687,7 @@ function water(){
   bar(catName('income'),f?f.income:i,'var(--good)');
   if(backIn)bar(L('money back','bani înapoi'),backIn,'var(--good)');
   shown.forEach(([k,v])=>bar(catName(k),-v,'var(--spend)'));
-  if(f)[['savings',L('savings','economii')],['debts',L('debts','datorii')],['transfers',L('moved','mutat')]].forEach(([k,n])=>{if(f[k])bar(n,f[k],'var(--sand)')});
+  if(f)[['savings',L('savings','economii')],['debts',L('debts','datorii')],['transfers',L('exchange','schimb')]].forEach(([k,n])=>{if(f[k])bar(n,f[k],'var(--sand)')});
   steps.push({label:catName('left'),v:run,lo:Math.min(0,run),hi:Math.max(0,run),color:run<0?'var(--bad)':'var(--acc)'});
   const hi=Math.max(1,...steps.map(x=>x.hi)),lo=Math.min(0,...steps.map(x=>x.lo)),Y=v=>25+(hi-v)/(hi-lo)*195,w=640/steps.length;
   $('water').innerHTML=`<line x1="0" x2="640" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`+steps.map((s,n)=>{
@@ -1350,27 +1350,33 @@ function moveKind(m){
   if(items[m.from]?.save&&!items[m.to]?.save)return'out-savings';
   return'transfer';
 }
-// how the current RON account got to its figure for one month; null before there was such an account
+// everyday money in one currency: every account that is not savings
+const everyday=cur=>inCur(cur).filter(a=>!a.save);
+// how the everyday RON accounts, taken together, got to their total for one month; null before there were any
 function flowOf(mon){
-  const a=spendAcc('RON');if(!a||isSample())return null;
-  const made=ym(new Date(stamp(a.key.slice(2))||Date.now()));
-  const own=e=>!e.acc||e.acc===a.key,mine=ronOnly(months[mon]||[]).filter(own);
-  if(mon<made&&!mine.some(e=>e.acc===a.key))return null;
-  let end=balance(a);
-  Object.keys(months).filter(k=>k>mon).forEach(k=>months[k].forEach(e=>{if(e.acc===a.key)end-=e.inc?e.amt:-e.amt}));
-  const delta=m=>(m.to===a.key?m.amt2:0)-(m.from===a.key?m.amt:0);
+  const list=everyday('RON');if(!list.length||isSample())return null;
+  const ids=new Set(list.map(a=>a.key)),made=list.map(a=>ym(new Date(stamp(a.key.slice(2))||Date.now()))).sort()[0];
+  const own=e=>!e.acc||ids.has(e.acc),mine=ronOnly(months[mon]||[]).filter(own);
+  if(mon<made&&!mine.some(e=>ids.has(e.acc)))return null;
+  let end=total(list);
+  Object.keys(months).filter(k=>k>mon).forEach(k=>months[k].forEach(e=>{if(ids.has(e.acc))end-=e.inc?e.amt:-e.amt}));
+  // a transfer between two of them adds and takes away the same, so it drops out
+  const delta=m=>(ids.has(m.to)?m.amt2:0)-(ids.has(m.from)?m.amt:0);
   of('x').filter(m=>moveMonth(m)>mon).forEach(m=>end-=delta(m));
-  const f={acc:a,end:r2(end),income:r2(mine.reduce((t,e)=>t+earnOf(e),0)),spent:r2(mine.reduce((t,e)=>t+spendOf(e),0)),savings:0,debts:0,transfers:0};
-  of('x').filter(m=>moveMonth(m)===mon).forEach(m=>{const d=delta(m);if(!d)return;const k=moveKind(m);f[k==='debt'?'debts':k==='transfer'?'transfers':'savings']+=d});
+  const f={mon,ids,where:list.length>1?list.length+L(' accounts',' conturi'):list[0].name,end:r2(end),income:r2(mine.reduce((t,e)=>t+earnOf(e),0)),spent:r2(mine.reduce((t,e)=>t+spendOf(e),0)),savings:0,debts:0,transfers:0};
+  of('x').filter(m=>moveMonth(m)===mon).forEach(m=>{const d=delta(m);if(!d)return;const k=moveKind(m);f[k==='debt'?'debts':k==='transfer'?'transfers':'savings']+=d}); // 'transfers' is now only money to or from another currency
   ['savings','debts','transfers'].forEach(k=>f[k]=r2(f[k]));
   f.start=r2(f.end-f.income+f.spent-f.savings-f.debts-f.transfers);
   return f;
 }
 const signed=v=>(v<0?'−':'+')+money(Math.abs(v));
+// everyday money in other currencies, shown beside the RON total and never converted into it
+const otherMoney=()=>CURS.slice(1).map(c=>[c,total(everyday(c))]).filter(x=>x[1]);
 function flowText(f){
   return [L('Start ','La început ')+money(f.start),...(f.income?[L('income ','venituri ')+signed(f.income)]:[]),...(f.spent?[L('spent ','cheltuit ')+signed(-f.spent)]:[]),
-    ...(f.savings?[L('savings ','economii ')+signed(f.savings)]:[]),...(f.debts?[L('debts ','datorii ')+signed(f.debts)]:[]),...(f.transfers?[L('transfers ','transferuri ')+signed(f.transfers)]:[])].join(' · ')
-    +' → '+money(f.end)+' RON '+L('in ','în ')+f.acc.name+'.';
+    ...(f.savings?[L('savings ','economii ')+signed(f.savings)]:[]),...(f.debts?[L('debts ','datorii ')+signed(f.debts)]:[]),...(f.transfers?[L('exchange ','schimb ')+signed(f.transfers)]:[])].join(' · ')
+    +' → '+money(f.end)+' RON '+L('in ','în ')+f.where+'.'
+    +(f.mon===ym(new Date())&&otherMoney().length?L(' Also ',' În plus: ')+otherMoney().map(([c,v])=>money(v)+' '+c).join(', ')+L(', not in this total.',', în afara acestui total.'):'');
 }
 // how a money move reads in a list
 function moveText(m){
