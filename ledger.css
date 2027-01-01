@@ -390,7 +390,7 @@ details>.step-row .g.task{color:var(--soft)}
 .shades span{font-size:11px;color:var(--soft)}
 .shades button[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .shades button[aria-pressed="true"] span{color:var(--ink);font-weight:600}
-.mood input{width:100%;margin-top:8px}
+.mood textarea{display:block;margin-top:8px;resize:none;field-sizing:content;max-height:220px}.mood textarea[hidden],#pxSheet textarea[hidden]{display:none}
 #px{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));gap:3px;margin-top:12px;align-items:center}
 #px span{font-size:10px;color:var(--soft);text-align:center;line-height:1}
 #px span.d{text-align:right;padding-right:2px}
@@ -404,3 +404,8 @@ details>.step-row .g.task{color:var(--soft)}
 #pxSheet h2{margin-bottom:10px}#pxSheet h2::first-letter{text-transform:uppercase}
 .pxday{margin-top:12px}.pxday>div{display:flex;flex-direction:column;margin-top:8px}.pxday b{font-size:13px;font-weight:600}.pxday span{font-size:13px;color:var(--soft)}
 #pxSheet .row{margin-top:12px}#pxSheet .row>button{min-height:42px}#pxSheet .row>button:last-child{margin-left:auto}
+.pxhead{display:flex;align-items:center;justify-content:space-between}.pxhead button{border:0;background:none;color:var(--acc);font-weight:700;letter-spacing:1px;min-width:44px;min-height:32px;margin:-6px -8px -6px 0;padding:0 8px}
+.pxday span.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line}
+.pxadd{margin-top:8px}
+.pxfull{white-space:pre-wrap;line-height:1.55;max-height:45vh;overflow-y:auto}
+.pxnote textarea{display:block;resize:none;height:min(220px,32vh)}
